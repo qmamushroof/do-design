@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Review · Example tool screen</title>
+<!-- Paste tokens.meta.html here (theme-color metas). -->
+<link rel="stylesheet" href="tokens.css">
+<link rel="stylesheet" href="app.css">
+<script src="app.js" defer></script>
+</head>
+<body>
+<a class="skip-link" href="#main">Skip to content</a>
+<header class="app-header">
+  <a class="brand" href="index.html">Product</a>
+  <nav class="app-nav" aria-label="Primary">
+    <a href="example.html">Projects</a>
+    <a href="example-tool.html" aria-current="page">Review</a>
+  </nav>
+</header>
+
+<main id="main" class="page-wide">
+  <ol class="breadcrumbs" aria-label="Breadcrumb">
+    <li><a href="example.html">Projects</a></li>
+    <li><span aria-current="page">Checkout redesign</span></li>
+  </ol>
+  <div class="page-head">
+    <div class="title">
+      <h1>Run 7: 3 findings</h1>
+      <p class="meta">Started 09:42 · 1280 and 375 wide · <code>run_7f3a</code></p>
+    </div>
+    <div class="actions">
+      <button class="btn btn-ghost" type="button" data-copy-target="#run-id" data-copied="Run ID copied">Copy run ID</button>
+      <button class="btn btn-primary" type="button" id="accept-all">Accept all</button>
+    </div>
+  </div>
+  <p class="sr-only" id="run-id">run_7f3a</p>
+
+  <div class="split" data-state="default">
+    <section aria-labelledby="findings-h">
+      <h2 id="findings-h" class="sr-only">Findings</h2>
+      <ul role="listbox" aria-label="Findings" id="findings">
+        <li role="option" aria-selected="true" data-value="f1">Button label clipped at 375</li>
+        <li role="option" aria-selected="false" data-value="f2">Price column shifted 6 px</li>
+        <li role="option" aria-selected="false" data-value="f3">Footer link colour changed</li>
+      </ul>
+    </section>
+    <section id="detail" aria-labelledby="detail-h" class="stack">
+      <h2 id="detail-h" tabindex="-1">Button label clipped at 375</h2>
+      <p><span class="status status-danger">Failing</span> <span class="meta">· checkout.html · 375 wide</span></p>
+      <p>The “Place order” label wraps and the second line is cut off by a fixed 40 px height.</p>
+      <div class="row"><button class="btn btn-outline" type="button" data-accept>Accept change</button></div>
+    </section>
+  </div>
+
+  <div data-state="empty" class="empty">
+    <h2>No differences in run 7</h2>
+    <p>Every screen matches the baseline. New findings appear here after the next run.</p>
+  </div>
+  <div data-state="loading" aria-busy="true" class="stack">
+    <span class="skeleton" style="width: 40%"></span>
+    <span class="skeleton" style="width: 55%"></span>
+    <p class="meta">Comparing 12 screens</p>
+  </div>
+  <div data-state="error" class="notice notice-danger stack">
+    <h2>Run 7 stopped</h2>
+    <p>The browser closed before the comparison finished. Start the run again.</p>
+  </div>
+</main>
+
+<script>
+  const FINDINGS = {
+    f1: { title: 'Button label clipped at 375', status: ['danger', 'Failing'], where: 'checkout.html · 375 wide', body: 'The “Place order” label wraps and the second line is cut off by a fixed 40 px height.' },
+    f2: { title: 'Price column shifted 6 px', status: ['warning', 'To review'], where: 'cart.html · 1280 wide', body: 'The totals column moved right after the font change. It may be intended.' },
+    f3: { title: 'Footer link colour changed', status: ['success', 'Accepted'], where: 'all screens', body: 'The link colour now uses the accent token.' },
+  };
+  document.addEventListener('dd:ready', () => {
+    const detail = document.getElementById('detail');
+    document.getElementById('findings').addEventListener('dd:select', (e) => {
+      const f = FINDINGS[e.detail.value];
+      // Re-render keeps focus on the listbox while browsing with arrows; Enter announces the change.
+      DD.render(detail, `<h2 id="detail-h" tabindex="-1">${f.title}</h2>
+        <p><span class="status status-${f.status[0]}">${f.status[1]}</span> <span class="meta">· ${f.where}</span></p>
+        <p>${f.body}</p>
+        <div class="row"><button class="btn btn-outline" type="button" data-accept>Accept change</button></div>`);
+      DD.announce(`${f.title}, ${f.status[1]}`);
+    });
+    detail.addEventListener('click', (e) => {
+      if (!e.target.closest('[data-accept]')) return;
+      const title = detail.querySelector('h2').textContent;
+      DD.render(detail, `<h2 id="detail-h" tabindex="-1">${title}</h2><p><span class="status status-success">Accepted</span></p>`, { focus: 'h2' });
+      DD.announce('Change accepted');
+    });
+    document.getElementById('accept-all').addEventListener('click', () => DD.toast('3 findings accepted'));
+  });
+</script>
+</body>
+</html>

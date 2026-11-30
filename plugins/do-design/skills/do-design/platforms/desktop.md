@@ -1,4 +1,4 @@
-# Platform — desktop apps (Electron, Tauri, native)
+# Platform: desktop apps (Electron, Tauri, native)
 
 - **Prototype**: build in the detected stack. Otherwise HTML at 1280×800 and 1440×900 inside drawn window chrome (macOS traffic lights or Windows caption buttons, chosen by the primary OS). Also check the minimum window size, typically 960×600.
 - **Density**: 13–14px UI text, 28–32px control heights, 4px base spacing. Users run it for hours, so keep it calm with low chrome.

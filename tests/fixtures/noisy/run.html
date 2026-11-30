@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0E1116">
+<title>Run — fixture</title>
+<style>
+  .stepper { background: repeating-linear-gradient(90deg, var(--border) 0 1px, transparent 1px 8px); }
+  .chip { border-radius: 999px; padding: 2px 8px; }
+  .avatar { border-radius: 999px; }
+  .label { font-weight: 600; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Run 1 — 7 findings</h1>
+  <!-- Report 01: six chips in one finding header -->
+  <div class="finding-head">
+    <span class="chip">Major</span><span class="chip">Open</span><span class="chip">High confidence</span>
+    <span class="chip">axe</span><span class="chip">Contrast</span><span class="chip">F-12</span>
+  </div>
+  <!-- Report 01: four outlined buttons next to the primary -->
+  <div class="toolbar">
+    <button class="btn btn-outline" type="button">Accept</button>
+    <button class="btn btn-outline" type="button">Edit</button>
+    <button class="btn btn-outline" type="button">Ignore</button>
+    <button class="btn btn-outline" type="button">Export</button>
+    <button class="btn btn-primary" type="button">Fix next</button>
+  </div>
+  <!-- Report 11: aria-live on a re-rendering detail panel; fake tablist -->
+  <section id="detail" aria-live="polite">
+    <table><tr><td>1</td><td>2</td><td>3</td><td>4</td></tr><tr><td>5</td><td>6</td><td>7</td><td>8</td></tr>
+    <tr><td>9</td><td>10</td><td>11</td><td>12</td></tr><tr><td>13</td><td>14</td><td>15</td><td>16</td></tr></table>
+    <button type="button">A</button><button type="button">B</button>
+  </section>
+  <div role="tablist"><button role="tab" type="button">All</button><button role="tab" type="button">Failing</button></div>
+  <div aria-activedescendant="o--1" tabindex="0">list</div>
+  <!-- Report 12: wrapped radios after a closed label must NOT error -->
+  <label class="choice"><input type="radio" name="a" value="1"> One</label>
+  <label class="choice"><input type="radio" name="a" value="2"> Two</label>
+  <!-- A truly unlabeled input MUST error -->
+  <input type="text" name="unlabeled">
+  <!-- A real dead link MUST error; SVG use MUST NOT -->
+  <a href="#">Broken</a>
+  <svg><use href="#icon-x"></use></svg>
+  <p>Saved to C:\Users\someone\project\design\shots</p>
+</main>
+<script>
+  const k = ['run', 'Run'];
+  const html = '<a href="' + k[0] + '.html">' + k[1] + '</a>';
+  const icon = (sym) => '<svg><use href="#' + sym + '"></use></svg>';
+  // a comment with an em dash — must not be flagged
+  const msg = 'Not checked — reason';
+</script>
+</body>
+</html>

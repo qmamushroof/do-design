@@ -23,8 +23,26 @@
 
 ## Robust
 - Semantic HTML first (`button`, `a`, `nav`, `main`, `header`, `label`, `table`). ARIA only to fill gaps, with correct roles, states and properties.
-- Status messages announced via `role="status"` / `aria-live="polite"`.
+- Status messages announced via a pre-existing `role="status"` container (see "Patterns").
 - Custom widgets follow WAI-ARIA APG keyboard patterns (tabs, menu, combobox, dialog, disclosure).
+
+## Zoom (in and out)
+- Browser zoom 200% and 400% (= 640 and 320 CSS px at 1280): content reflows to one column, no horizontal scroll, no overlap or clipping, every control still reachable (1.4.4, 1.4.10).
+- Text-only zoom 200% (root font-size doubled): no clipped or overlapping text. Never fix `height` on text containers; use `min-height`, `rem` and intrinsic sizing.
+- Sticky/fixed bars must not cover more than about a third of the viewport at 400% zoom; un-stick them under a height media query (`@media (max-height: 480px)`).
+- Zoom out 50% (= 2560 CSS px): the frame still holds. Single-column pages stay centred at their max-width; nothing stretches into unreadable lines; backgrounds fill the viewport.
+- Media queries use `em`/`rem` or CSS px widths, never device-pixel tricks. Don't disable pinch zoom.
+- `shoot.mjs --zoom` checks all of this; it runs in every verify pass.
+
+## Patterns (copy exactly; implemented in `templates/prototype/app.js`)
+- **Live region**: create an empty `role="status"` container at page load; later write short text into it. Never put `aria-live` on a region that re-renders, and never create the region in the same tick as its first message.
+- **Re-render focus**: after replacing a container's HTML, move focus to a stable target (a heading with `tabindex="-1"`, or the list). Focus must never drop to `body`.
+- **Filters** are `aria-pressed` buttons inside `role="group"` with a label. Use `role="tablist"` only when there are real tabpanels (`aria-controls`).
+- **Disabled with reason**: `aria-disabled="true"` + `aria-describedby` pointing to visible text that says why. Never native `disabled` on the only path forward.
+- **State announcements** match the state: a running state says "Running", never "Complete". Update `aria-label`s when the thing they name changes.
+- **Listbox / active descendant**: `aria-activedescendant` always points to an existing id or is removed.
+- **JS motion**: check `matchMedia('(prefers-reduced-motion: reduce)')` before `scrollIntoView({behavior:'smooth'})` or any JS animation.
+- **Single-key shortcuts** (WCAG 2.1.4): only with a modifier, or when they can be turned off or remapped.
 
 ## Mobile and native
 - Support Dynamic Type / font scaling up to 200%. VoiceOver and TalkBack labels, traits and roles.

@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Zoom fixture</title>
+<style>
+  html { font-size: 16px; }
+  body { margin: 0; font: 14px/1.4 system-ui, sans-serif; }
+  /* Fixed-width row: overflows at 200% and 400% zoom. */
+  .row { display: flex; width: 1100px; gap: 16px; }
+  .row > div { flex: none; width: 350px; }
+  /* Fixed height text box: clips when text grows. */
+  .card { height: 40px; overflow: hidden; width: 200px; }
+  /* Narrow column hugging the left edge (report 08). */
+  main { max-width: 640px; padding: 24px; }
+  /* Absolutely positioned label that collides when wrapped. */
+  .pair { position: relative; width: 300px; }
+  .pair .b { position: absolute; top: 0; left: 120px; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Settings for the Nairobi warehouse inventory and returns team</h1>
+  <div class="row"><div>Notifications for failed runs go to the owner.</div><div>Retention keeps 90 days of screenshots.</div><div>Exports include every finding.</div></div>
+  <div class="card">The “Place order” label wraps and the second line is cut off by a fixed 40 px height.</div>
+  <div class="pair"><span class="a">Owner name that is long</span><span class="b">Status text</span></div>
+</main>
+</body>
+</html>

@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Prototype · Screen map</title>
+<!-- Paste tokens.meta.html here (theme-color metas). -->
+<link rel="stylesheet" href="tokens.css">
+<link rel="stylesheet" href="app.css">
+<script src="app.js" defer></script>
+</head>
+<body>
+<a class="skip-link" href="#main">Skip to content</a>
+<header class="app-header">
+  <a class="brand" href="index.html">Product</a>
+  <!-- Remove this control when a doc constraint forbids a manual theme toggle. -->
+  <label class="row meta">Theme
+    <select data-theme-control>
+      <option value="system">System</option>
+      <option value="light">Light</option>
+      <option value="dark">Dark</option>
+    </select>
+  </label>
+</header>
+<main id="main" class="page">
+  <div class="page-head">
+    <div class="title">
+      <h1>Screen map</h1>
+      <p class="meta">Every screen and state in this prototype</p>
+    </div>
+  </div>
+  <!-- EDIT: one row per screen; list each state it supports. -->
+  <ul class="list">
+    <li><a href="example.html">Projects</a><span class="meta"><a href="example.html?state=empty">empty</a> · <a href="example.html?state=loading">loading</a> · <a href="example.html?state=error">error</a> · <a href="example.html?state=edge">edge</a></span></li>
+    <li><a href="example-tool.html">Review run</a><span class="meta"><a href="example-tool.html?state=empty">empty</a> · <a href="example-tool.html?state=loading">loading</a> · <a href="example-tool.html?state=error">error</a></span></li>
+  </ul>
+</main>
+</body>
+</html>

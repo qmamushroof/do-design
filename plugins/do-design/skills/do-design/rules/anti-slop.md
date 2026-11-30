@@ -43,7 +43,7 @@ Spend boldness in one place: the signature from `brief.md`. Everything else is q
 ## Content tells (see `content.md`)
 - Round fake metrics (10K+, 99.9%, 5x faster). Names like John Doe, Jane Smith or Acme Corp. "2 hours ago" on every item. Lorem ipsum.
 - Copy clichés: "Unlock", "Elevate", "Seamless", "Supercharge", "Revolutionize", "Empower", "Your all-in-one…", "Get started" on every button, "Learn more" links.
-- Em dashes joining two clauses ("Run 1 — 7 findings") → "Run 1: 7 findings".
+- Em dashes joining two clauses ("Run 1", em dash, "7 findings") → "Run 1: 7 findings".
 - Headlines that could fit any product. If you can swap in a competitor's name and the line still works, rewrite it.
 
 ## Final squint test

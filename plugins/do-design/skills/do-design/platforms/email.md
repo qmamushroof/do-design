@@ -1,4 +1,4 @@
-# Platform — email and other surfaces
+# Platform: email and other surfaces
 
 ## Email (transactional and marketing)
 - **Width and layout**: 600px max, single column (two at most, stacking on mobile). Table-based layout, inline CSS, `role="presentation"` on layout tables. If an MJML or React Email stack is detected, use it.

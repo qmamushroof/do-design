@@ -1,0 +1,141 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Projects · Example single-column screen</title>
+<!-- Paste tokens.meta.html here (theme-color metas). -->
+<link rel="stylesheet" href="tokens.css">
+<link rel="stylesheet" href="app.css">
+<script src="app.js" defer></script>
+</head>
+<body>
+<a class="skip-link" href="#main">Skip to content</a>
+<header class="app-header">
+  <a class="brand" href="index.html">Product</a>
+  <nav class="app-nav" aria-label="Primary">
+    <a href="example.html" aria-current="page">Projects</a>
+    <a href="example-tool.html">Review</a>
+  </nav>
+</header>
+
+<main id="main" class="page">
+  <ol class="breadcrumbs" aria-label="Breadcrumb">
+    <li><a href="index.html">Workspace</a></li>
+    <li><span aria-current="page">Projects</span></li>
+  </ol>
+  <div class="page-head">
+    <div class="title">
+      <h1>Projects</h1>
+      <p class="meta">4 projects · last run 14 min ago</p>
+    </div>
+    <div class="actions">
+      <button class="btn btn-ghost" type="button" data-copy="https://example.test/invite/7Q2K" data-copied="Invite link copied">Copy invite link</button>
+      <div class="menu-wrap">
+        <button class="btn btn-ghost btn-icon" type="button" aria-haspopup="menu" aria-controls="more-menu" aria-label="More actions">⋯</button>
+        <ul id="more-menu" role="menu" aria-label="More actions">
+          <li role="none"><button role="menuitem" type="button" data-open-dialog="archive-dialog">Archive all finished</button></li>
+          <li role="none"><a role="menuitem" href="index.html">Export as CSV</a></li>
+        </ul>
+      </div>
+      <button class="btn btn-primary" type="button" data-open-dialog="new-dialog">New project</button>
+    </div>
+  </div>
+
+  <div role="group" aria-label="Show" data-filter="status" class="filters">
+    <button type="button" aria-pressed="true" value="all">All</button>
+    <button type="button" aria-pressed="false" value="failing">Failing</button>
+    <button type="button" aria-pressed="false" value="passing">Passing</button>
+  </div>
+
+  <section class="section" data-state="default edge" aria-labelledby="list-h">
+    <h2 id="list-h" class="sr-only">Project list</h2>
+    <ul class="list">
+      <li><a href="example-tool.html">Checkout redesign, March release</a><span class="status status-danger">3 failing</span></li>
+      <li><a href="example-tool.html">Marketing site</a><span class="status status-success">Passing</span></li>
+      <li><a href="example-tool.html">Internal admin for the Nairobi warehouse team, inventory and returns</a><span class="status status-warning">1 to review</span></li>
+      <li><a href="example-tool.html">Docs</a><span class="status status-neutral">Not run yet</span></li>
+    </ul>
+  </section>
+
+  <section class="section" data-state="edge" aria-label="Edge case">
+    <p class="notice">One project has no owner. Assign one so failures reach someone.</p>
+  </section>
+
+  <section class="section" data-state="empty" aria-labelledby="empty-h">
+    <div class="empty">
+      <h2 id="empty-h">No projects yet</h2>
+      <p>Projects group the screens you check together. Create one to run your first comparison.</p>
+      <button class="btn btn-primary" type="button" data-open-dialog="new-dialog">New project</button>
+    </div>
+  </section>
+
+  <section class="section" data-state="loading" aria-label="Loading projects" aria-busy="true">
+    <span class="skeleton" style="width: 60%"></span>
+    <span class="skeleton" style="width: 45%"></span>
+    <span class="skeleton" style="width: 70%"></span>
+    <p class="meta">Loading projects</p>
+  </section>
+
+  <section class="section" data-state="error" aria-labelledby="error-h">
+    <div class="notice notice-danger stack">
+      <h2 id="error-h">Projects could not load</h2>
+      <p>Local storage is not available in this browser profile. Allow site data, then reload.</p>
+      <div class="row"><a class="btn btn-outline" href="example.html?state=error">Reload</a></div>
+    </div>
+  </section>
+
+  <section class="section" aria-labelledby="start-h">
+    <h2 id="start-h">Getting started</h2>
+    <ol class="steps">
+      <li><div><strong>Capture a baseline.</strong> <span class="meta">Run the checker once on the current release.</span></div></li>
+      <li><div><strong>Change something.</strong> <span class="meta">Edit a screen in your branch.</span></div></li>
+      <li><div><strong>Compare.</strong> <span class="meta">Differences appear as findings to accept or fix.</span></div></li>
+    </ol>
+  </section>
+
+  <section class="section" aria-labelledby="publish-h">
+    <h2 id="publish-h">Publish report</h2>
+    <div><button class="btn btn-outline" type="button" id="publish">Publish report</button></div>
+  </section>
+</main>
+
+<dialog id="new-dialog" aria-labelledby="new-h">
+  <form method="dialog" data-validate data-success="Project created">
+    <h2 id="new-h">New project</h2>
+    <div class="stack">
+      <div class="field">
+        <label for="project-name">Name</label>
+        <input id="project-name" name="name" required autocomplete="off" data-error="Enter a project name, for example Checkout redesign">
+      </div>
+      <fieldset class="field">
+        <legend>Viewport</legend>
+        <label class="choice"><input type="radio" name="vp" value="desktop" checked> Desktop</label>
+        <label class="choice"><input type="radio" name="vp" value="mobile"> Mobile</label>
+      </fieldset>
+    </div>
+    <div class="actions">
+      <button class="btn btn-ghost" type="button" data-close-dialog>Cancel</button>
+      <button class="btn btn-primary" type="submit">Create project</button>
+    </div>
+  </form>
+</dialog>
+
+<dialog id="archive-dialog" aria-labelledby="archive-h">
+  <h2 id="archive-h">Archive 2 finished projects?</h2>
+  <p>They move to Archive and stop running. You can restore them later.</p>
+  <div class="actions">
+    <button class="btn btn-ghost" type="button" data-close-dialog>Cancel</button>
+    <button class="btn btn-primary" type="button" data-close-dialog value="archive" id="archive-confirm">Archive projects</button>
+  </div>
+</dialog>
+
+<script>
+  document.addEventListener('dd:ready', () => {
+    DD.disable(document.getElementById('publish'), 'Publishing needs at least one passing run.');
+    document.getElementById('new-dialog').addEventListener('dd:submit', (e) => e.currentTarget.close());
+    document.getElementById('archive-confirm').addEventListener('click', () => DD.toast('2 projects archived'));
+  });
+</script>
+</body>
+</html>

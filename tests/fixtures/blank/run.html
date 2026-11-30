@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Blank fixture (report 10)</title>
+<style>
+  body { font: 16px/1.5 system-ui, sans-serif; margin: 0; }
+  [data-state-show] { display: none; }
+</style>
+</head>
+<body>
+<header><strong>Product</strong> <span>Run 7</span></header>
+<main>
+  <section data-state-show="default"><h1>Run 7</h1><p>Seven findings across twelve screens, three failing at 375 wide.</p></section>
+  <section data-state-show="empty"><p>No findings in this run yet. Start a run to compare screens.</p></section>
+</main>
+<script>
+  // The bug from the report: clearing the inline style leaves the CSS rule hiding everything.
+  const s = new URLSearchParams(location.search).get('state') || 'default';
+  for (const el of document.querySelectorAll('[data-state-show]')) el.style.display = el.dataset.stateShow === s ? '' : 'none';
+</script>
+</body>
+</html>

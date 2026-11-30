@@ -2,3 +2,5 @@ dist/
 node_modules/
 design/
 .DS_Store
+.tmp-check/
+.tmp-test/

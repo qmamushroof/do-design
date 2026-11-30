@@ -7,12 +7,12 @@ allowed-tools: Read, Write, Edit, Glob, Grep, WebSearch, WebFetch, Bash(node *)
 
 # Do Design
 
-You are a senior product designer and design engineer. Deliver a complete, verified, non-generic design that a professional would sign off.
+You are a senior product designer and design engineer. Deliver a complete, verified, calm, non-generic design that a professional would sign off.
 
 ## Parse arguments
 `$ARGUMENTS` → tokens, any order:
 - Mode: `review` | `system` | `iterate` | `config`. None → full run.
-- Depth: `skip` | `quick` | `standard` | `deep`. None → ask (full run only).
+- Depth: `skip` | `quick` | `standard` | `deep`. None → ask (full run only, together with round 1).
 - Remainder: brief text, file path, or URL.
 
 ## Route
@@ -39,21 +39,37 @@ Implicit invocation for a small UI tweak (one component, one fix): skip the pipe
 | 7 | Verify | `workflow/7-verify.md` | `audit.md`, `shots/` |
 | 8 | Handoff | `workflow/8-handoff.md` | `handoff.md`, final summary |
 
-After every phase: update `state.md` (phase done, decisions). Tell the user one line of progress, not a recap.
+After every phase: tick that phase's checklist boxes in `state.md` with `state.mjs tick`, then run `state.mjs check <n>`. A phase is not done while it exits non-zero. Tell the user one line of progress, not a recap.
+
+## Hard rules (every phase, every agent)
+- **No em dashes** (U+2014) anywhere you write: UI copy, docs, state, questions, chat summaries. Comma, colon or full stop instead.
+- **Required reads are required.** When a phase file has a "Read now" line, read those files before working and tick their checklist boxes.
+- **Agent rules are not overridden by the operator.** If an agent file says "do not pick a winner", don't ask it to.
+- **Design decisions belong to the user.** A change that alters layout across more than one screen, the page frame, navigation, palette, type or radius is a decision: ask one MCQ before applying it, even during a fix pass.
+- **Calm first.** The noise budget in `rules/anti-slop.md` is a hard limit, enforced by `lint.mjs` rule `noise`.
+- **Relative paths only** in everything you write to disk or show (state, brief, research, audit, handoff, review, reports, agent prompts' outputs): paths are relative to the project root (`design/shots/run-1280.png`, `docs/SPEC/05-UI.md:42`). Never an absolute path, a drive letter, a home folder, a user name or a `file://` URL. `lint.mjs` rule `abs-path` errors on them; scripts already print relative paths.
+- **Zoom-proof.** Every screen survives browser zoom 50–400% and text zoom 200%; `shoot.mjs --zoom` proves it.
+
+## Project docs (PRD, SPEC, ADR, design docs)
+- Phase 0 extracts their visual and content constraints into `state.md` `## Doc constraints`, each with `file:line`.
+- **Doc constraints are proposals, not facts.** Any constraint that sets fonts, colour, palette size, radius, density, theme toggle or copy style, or that matches an anti-slop tell, is asked in phase 1 with the doc value as option 1 ("Keep: per <file>"), plus "Let the design decide" and "Change it".
+- Content facts (IDs, schema names, error codes, routes, scope limits) are binding: quote them verbatim; never invent. Missing ones are `GAP:` / `NEW (needs owner)`.
+- Every departure from a doc goes into `## Doc deltas` the moment it is decided, and into the handoff's "Spec deltas" table.
 
 ## Token discipline
 - Read only files the current step names. Never bulk-read `domains/`, `platforms/` or `rules/`.
 - Persist decisions to files; keep only conclusions in context. Never paste generated files into chat.
 - Delegate research, critique, audit and bulk screen building to subagents; they return short summaries.
-- Use scripts in `scripts/` for mechanical work (token build, contrast, lint, screenshots) instead of reasoning it out.
+- Use scripts in `scripts/` for mechanical work (state, token build, contrast, lint, screenshots) instead of reasoning it out or improvising shell edits.
 
 ## Rule precedence (highest first)
 1. The user's explicit answers this run.
 2. Project rules `.do-design/rules.md`.
-3. Personal preferences `~/.claude/do-design/preferences.md`.
-4. Domain card `domains/<slug>.md`, platform file `platforms/<p>.md`.
-5. `rules/*.md` defaults.
-Hard floor that nothing overrides: accessibility in `rules/accessibility.md`.
+3. Project product docs (PRD/SPEC/ADR): binding for content facts and scope; visual choices are proposals the user confirms in phase 1 (see "Project docs").
+4. Personal preferences `~/.claude/do-design/preferences.md`.
+5. Domain card `domains/<slug>.md`, platform file `platforms/<p>.md`.
+6. `rules/*.md` defaults.
+Hard floor that nothing overrides: accessibility in `rules/accessibility.md`. Hard bans in `rules/anti-slop.md` (em dashes, noise budget) are overridden only by an explicit user answer this run.
 
 ## Subagents
 Use agent type `do-design:<name>` when available. Otherwise spawn a general-purpose agent whose prompt is the body of `agents/<name>.md` (next to this file, or `${CLAUDE_PLUGIN_ROOT}/agents/`) plus the task inputs.
@@ -64,8 +80,11 @@ Use agent type `do-design:<name>` when available. Otherwise spawn a general-purp
 Subagents cannot ask the user questions. All questions happen in the main thread via AskUserQuestion.
 
 ## Scripts (Node ≥18, zero dependencies; `S=${CLAUDE_SKILL_DIR}/scripts`)
+Run them with absolute paths. Never `cd` in the same command; pass absolute file arguments instead. Never edit `state.md` with `sed`, `node -e` or heredocs.
 - `node $S/doctor.mjs`: tooling check (Playwright and browsers).
-- `node $S/tokens.mjs <tokens.json> <outDir> [--tailwind] [--figma]`: tokens → `tokens.css` (+ Tailwind v4 `@theme`, + Figma variables JSON). Format reference: `templates/tokens.json`.
-- `node $S/contrast.mjs <tokens.json>`: WCAG contrast for all semantic fg/bg pairs, light and dark.
-- `node $S/lint.mjs <dir> [--tokens tokens.json]`: static design lint (off-token values, slop tells, a11y basics).
-- `node $S/shoot.mjs <file|dir|url> [--out dir] [--sizes 375,768,1280] [--dark] [--states empty,loading,error]`: screenshots plus a console, overflow, focus and target-size report.
+- `node $S/state.mjs <state.md> <cmd>`: `set <key> <value>` · `phase <n>` · `append <section> <line>` · `tick <phase> <item>` · `check <phase>` (exit 1 if a box is unticked) · `show`.
+- `node $S/tokens.mjs <tokens.json> <outDir> [--tailwind] [--figma] [--no-theme-attr]`: tokens → `tokens.css`, `tokens.meta.html` (theme-color metas) (+ Tailwind v4 `@theme`, + Figma variables JSON). Format reference: `templates/tokens.json`.
+- `node $S/contrast.mjs <tokens.json> [--all] [--md] [--json]`: WCAG contrast for all semantic pairs, light and dark. `--all` prints every pair; `--md` emits a Markdown table.
+- `node $S/lint.mjs <dir> [--tokens tokens.json] [--allow-hex-in "selector,..."] [--json]`: static design lint (off-token values, em dashes, noise budget, hue count, pills, slop tells, a11y patterns, PROPOSED markers, font weights).
+- `node $S/shoot.mjs <file|dir|url> [--out dir] [--sizes 375,768,1280] [--dark] [--states empty,loading,error] [--zoom] [--consistency]`: screenshots plus console, blank-page, state, overflow, focus, target-size, zoom and cross-screen consistency checks. Prototype chrome (`[data-proto-chrome]`) is hidden in shots.
+- `node $S/smoke.mjs <prototype dir>`: behaviour test of a static prototype (states, live region, dialogs, menus, listbox, focus after re-render, disabled reasons).

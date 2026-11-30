@@ -5,7 +5,7 @@
 - **Design brief**: users, information architecture, Mermaid user flows, screen inventory, content model.
 - **Design system**: `tokens.json` (single source) → CSS variables, Tailwind v4 theme, Figma variables; `DESIGN.md`; a live component gallery.
 - **Clickable prototype**: every screen in the brief, with real content, empty/loading/error states, light/dark, responsive. Built in your stack, or as static HTML.
-- **Verification**: lint, WCAG contrast, screenshots at 3 breakpoints, an independent design critique and an accessibility audit, fixed in up to 3 passes.
+- **Verification**: lint (including a noise budget and AI-tell bans), WCAG contrast, screenshots at 3 breakpoints, browser zoom 50–400% and text zoom 200%, cross-screen consistency, an independent design critique (with a calm/noise score) and an accessibility audit, fixed in up to 3 passes with a mandatory re-score.
 - **Handoff**: component specs, screen specs and a motion spec.
 
 It covers responsive web, iOS/Android, desktop apps and email, with curated rule cards for 24 product domains.
@@ -63,7 +63,13 @@ plugins/do-design/
     rules/                core, anti-slop, accessibility, motion, content
     platforms/            web, mobile, desktop, email(+other)
     domains/              24 domain rule cards + index
-    templates/            state, brief, DESIGN, handoff, preferences, tokens.json, compare.html
-    scripts/              doctor, tokens, contrast, lint, shoot (Node, no deps)
+    templates/            state, brief, DESIGN, audit, handoff, preferences, tokens.json, compare.html
+    templates/prototype/  tested static prototype shell (app.js, app.css, example screens)
+    scripts/              doctor, state, tokens, contrast, lint, shoot, smoke (Node, no deps)
 scripts/build.mjs         builds dist/do-design standalone skill (+ --install)
+scripts/check.mjs         regression suite: run before every release
+tests/fixtures/           known-bad screens the checks must catch
 ```
+
+## Development
+Run `node scripts/check.mjs` before committing. It fails on any em dash or absolute local path in shipped files, proves every lint and screenshot check fires on the known-bad fixtures (and stays quiet on valid code), and runs the prototype template through lint, behaviour smoke tests and zoom/consistency screenshots. CI runs the same suite on every push.

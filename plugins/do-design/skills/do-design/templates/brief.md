@@ -1,4 +1,6 @@
-# <Product> — Design brief
+# <Product>: design brief
+
+<!-- No em dashes. Relative paths only. -->
 
 ## Problem & goal
 <paragraph> · Success metrics: <metric>, <metric>
@@ -8,12 +10,12 @@
 |---|---|---|---|
 
 ## Constraints
-Platforms · a11y target · locales · tech · brand · domain/legal rules
+Platforms · a11y target · locales · tech · brand · domain/legal rules · binding doc constraints (file:line)
 
 ## Information architecture
 - <section>
   - <subsection>
-Navigation model: <pattern> — why: <reason>
+Navigation model: <pattern>, because <reason>
 
 ## Flows
 ```mermaid
@@ -24,12 +26,12 @@ flowchart LR
 ```
 
 ## Screen inventory
-| Screen | Purpose | Key components | States | Priority |
-|---|---|---|---|---|
+| Screen | Purpose | Archetype | Key components | States | Priority |
+|---|---|---|---|---|---|
 
 ## Content model
-| Entity | Fields shown | Sample values |
-|---|---|---|
+| Entity | Fields shown | Sample values | Source (file:line or NEW (needs owner)) |
+|---|---|---|---|
 
 ## Design intent
 1. Who/doing:

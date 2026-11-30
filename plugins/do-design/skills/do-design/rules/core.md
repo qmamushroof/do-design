@@ -1,7 +1,8 @@
 # Core design rules
 
 ## Hierarchy
-- One primary action per view. Secondary actions are visually quieter (ghost, outline or link), never a second filled button of equal weight.
+- One primary action per view. Secondary actions are visually quieter, never a second filled button of equal weight. Max 1 filled + 1 outlined button per toolbar or page head; every other action is ghost, link or overflow menu (see `anti-slop.md` "Noise budget").
+- Every region has one job. If a region needs more than about 5 competing elements (tags, buttons, numbers, icons), split it or cut it.
 - Build hierarchy with size, weight, colour and space together. Pick 2 levers per step, not all 4.
 - Users should get the screen's purpose from a 5-second scan: title, key number or state, main action.
 - De-emphasize instead of emphasizing: lighten the secondary text before you enlarge the primary.
@@ -12,13 +13,15 @@
 - Align to a grid. Every element shares an edge with something. Optical alignment beats mathematical alignment for icons and type.
 - Line length for text 45–75ch. Numeric columns are right-aligned with tabular numerals.
 - Touch targets ≥ 44×44 (iOS), ≥ 48×48dp (Android), ≥ 24×24 for pointer with spacing (WCAG 2.5.8).
-- Pick a content max-width deliberately. Don't stretch forms or text to full width on large screens.
+- Pick a content max-width deliberately. Don't stretch forms or text to full width on large screens. Single-column pages use a centred column; tool views go full width (see `platforms/web.md` "Page frame").
+- Layout survives zoom: browser zoom 50–400% and text-only zoom 200% with no overlap, clipping, horizontal scroll or hidden controls. Size with `rem`, `ch`, `%`, `min()`/`clamp()`; never fix a height on a box that holds text (use `min-height`).
 
 ## Typography
 - 1–2 families (plus mono if needed). Use 3–4 weights max. Use a size scale; no in-between sizes.
 - Body ≥ 16px on web/mobile; dense apps 14px minimum for body and 12px for meta, never smaller. Body line-height 1.5–1.65.
 - Headings: tighter line-height (1.05–1.25) and slight negative tracking at large sizes. All-caps labels: +0.04–0.08em tracking, ≤ 13px, used sparingly.
-- Use real typographic characters: curly quotes, en dash for ranges, × for dimensions, a thin space before units where house style allows.
+- Use real typographic characters: curly quotes, en dash for ranges only, × for dimensions, a thin space before units where house style allows. Never em dashes (see `content.md` "Punctuation").
+- Mono only for code, IDs and selectors. No uppercase mono eyebrows.
 - Prevent orphans in headings (`text-wrap: balance`) and in body (`text-wrap: pretty`). Never break inside numbers + units.
 
 ## Color

@@ -1,4 +1,4 @@
-# Mode — config
+# Mode: config
 
 `/do-design config`: set the defaults that pre-answer interview questions and add custom rules.
 

@@ -1,4 +1,4 @@
-# Platform — mobile app (iOS / Android)
+# Platform: mobile app (iOS / Android)
 
 ## Prototype form
 - RN/Expo or Flutter detected → build in it.

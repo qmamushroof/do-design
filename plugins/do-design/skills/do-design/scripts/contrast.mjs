@@ -1,14 +1,15 @@
 #!/usr/bin/env node
 // WCAG contrast check for semantic color tokens, per theme.
-// Usage: node contrast.mjs <tokens.json> [--aaa] [--json]
-// Pairs: conventional roles + any extra "$pairs": [["fg","bg"], ...] in tokens.json.
+// Usage: node contrast.mjs <tokens.json> [--aaa] [--all] [--md] [--json]
+//   default: failures + count · --all: every pair with its ratio · --md: Markdown table of every pair.
+// Pairs: conventional roles + any extra "$pairs": [["fg","bg",min?], ...] in tokens.json.
 import { loadTokens, flatten, resolver } from './lib/tokens.mjs';
 import { parseColor, contrast } from './lib/color.mjs';
 
 const [src, ...flags] = process.argv.slice(2);
-if (!src) { console.error('Usage: node contrast.mjs <tokens.json> [--aaa] [--json]'); process.exit(2); }
+if (!src) { console.error('Usage: node contrast.mjs <tokens.json> [--aaa] [--all] [--md] [--json]'); process.exit(2); }
 const aaa = flags.includes('--aaa');
-const TEXT = aaa ? 7 : 4.5, UI = 3;
+const TEXT = aaa ? 7 : 4.5, UI = 3, VISIBLE = 1.3;
 
 const tokens = loadTokens(src);
 const entries = flatten(tokens);
@@ -25,6 +26,8 @@ const rules = [
   ['border-strong', 'surface', UI, 'input borders (UI component)'],
   ['focus', 'bg', UI, 'focus ring'],
   ['focus', 'surface', UI, 'focus ring'],
+  ['skeleton', 'bg', VISIBLE, 'skeleton placeholder must be visible'],
+  ['skeleton', 'surface', VISIBLE, 'skeleton placeholder must be visible'],
   ...['danger', 'warning', 'success', 'info'].flatMap((s) => [
     [`${s}-fg`, s, TEXT, `text on ${s}`],
     [s, 'bg', UI, `${s} icon/indicator`],
@@ -50,12 +53,17 @@ for (const theme of themes) {
 }
 
 const failures = results.filter((r) => !r.pass);
+const hint = (r) => (r.use.startsWith('accent as text') && !r.pass && r.ratio >= 3 ? ' (passes 3:1, fine for large text/icons only)' : '');
 if (flags.includes('--json')) {
-  console.log(JSON.stringify({ checked: results.length, failures }, null, 2));
+  console.log(JSON.stringify({ checked: results.length, failures, ...(flags.includes('--all') ? { results } : {}) }, null, 2));
+} else if (flags.includes('--md')) {
+  console.log('| Theme | Foreground | Background | Ratio | Min | Result | Use |');
+  console.log('|---|---|---|---|---|---|---|');
+  for (const r of results) console.log(`| ${r.theme} | ${r.fg} | ${r.bg} | ${r.ratio}:1 | ${r.min}:1 | ${r.pass ? 'pass' : 'FAIL'} | ${r.use} |`);
+  console.log(`\n${results.length} pairs, ${failures.length} failing${aaa ? ' (AAA)' : ' (AA)'}.`);
 } else {
-  for (const r of failures) {
-    const hint = r.use.startsWith('accent as text') && r.ratio >= 3 ? ' (passes 3:1 — fine for large text/icons only)' : '';
-    console.log(`FAIL [${r.theme}] ${r.fg} on ${r.bg}: ${r.ratio}:1 < ${r.min}:1 — ${r.use}${hint}`);
+  for (const r of flags.includes('--all') ? results : failures) {
+    console.log(`${r.pass ? 'ok  ' : 'FAIL'} [${r.theme}] ${r.fg} on ${r.bg}: ${r.ratio}:1 (min ${r.min}:1), ${r.use}${hint(r)}`);
   }
   console.log(`contrast: ${results.length} pairs checked, ${failures.length} failing${aaa ? ' (AAA)' : ' (AA)'}`);
 }

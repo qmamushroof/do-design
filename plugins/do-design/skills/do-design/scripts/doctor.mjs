@@ -24,5 +24,5 @@ console.log(`shots=${shots}`);
 if (shots === 'none') {
   console.log(found
     ? 'fix: npx playwright install chromium'
-    : 'fix: node doctor.mjs --install (≈150MB, user cache) — or use a browser/screenshot MCP tool if available — or continue with static checks only');
+    : 'fix: node doctor.mjs --install (about 150MB, user cache); or use a browser/screenshot MCP tool if available; or continue with static checks only');
 }

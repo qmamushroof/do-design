@@ -1,13 +1,21 @@
-# Platform — responsive web
+# Platform: responsive web
 
 - **Breakpoints** (content-driven defaults): 375 (base) · 640 · 768 · 1024 · 1280 · 1536. Test 320 for reflow.
 - **Containers**: marketing max 1200–1320px; app shells are fluid with a 240–280px sidebar (collapsible to 64–72px icons); reading width 680–760px.
+- **Page frame** (decide once, in phase 5, as the `frame` answer; never change it during a fix pass without asking):
+  - Single-column pages (lists, settings, forms, docs, detail pages): centred column, `max-width` 1080–1200px, `margin-inline: auto`, gutter padding on both sides.
+  - Tool views (list + detail split, canvas, data grid, editor): full width from the gutter.
+  - The app header stays full width. Breadcrumbs, tabs, page title and page actions share the content column of the page below them: the `h1` and breadcrumbs start at the same x.
+  - Never left-align a narrow column on a wide screen.
+  - Implement as two shared classes (`.page`, `.page-wide`) and one `.page-head`; no screen sets its own width.
+- **Zoom**: the layout survives browser zoom 50–400% and text-only zoom 200% (see `rules/accessibility.md` "Zoom"). At 400% (320 CSS px) the sidebar collapses, split views stack, sticky bars un-stick under `@media (max-height: 480px)`. At 50% (2560 CSS px) centred frames stay centred and nothing stretches.
 - **Navigation**:
   - Marketing: top bar ≤ 7 items, with a sticky header that shrinks or hides on scroll down.
-  - Apps: sidebar for 5+ sections, top tabs for 2–5, breadcrumbs for depth > 2, command palette (⌘K) for power users.
+  - Apps: sidebar for 5+ sections, top tabs for 2–5, breadcrumbs for depth > 2, command palette (Ctrl/⌘K) for power users. No single-key global shortcuts unless they can be turned off.
 - **Mobile web**: thumb-zone primary actions, bottom sheet for secondary choices. Avoid hover-only affordances, and set an `inputmode` per field.
 - **Fluid type**: `clamp(min, preferred vw + rem, max)` for display sizes. Body is fixed in rem.
-- **Performance budget**: LCP < 2.5s, CLS < 0.1, INP < 200ms. Use `font-display: swap`, sized images (`width`/`height`), lazy-loading below the fold, ≤ 2 font families and ≤ 4 font files.
+- **Performance budget**: LCP < 2.5s, CLS < 0.1, INP < 200ms. Use `font-display: swap`, sized images (`width`/`height`), lazy-loading below the fold, ≤ 2 font families and ≤ 4 font files. Ship only the weights you use.
+- **Fonts and CSP**: if the project is a PWA, offline-first, or has a CSP without the font host, self-host fonts (`@fontsource` or `/fonts`) and list the exact files to precache in the handoff. No `fonts.googleapis.com` in that case.
 - **Landing pages**: one message per section, proof close to the claim, a primary CTA repeated at natural decision points (not every section), and a scannable pricing table with feature comparison.
-- **SEO and meta**: semantic headings, a descriptive `title` and meta description, Open Graph image, favicon set.
-- **Dark mode**: `color-scheme: light dark`, with a `prefers-color-scheme` default and a user toggle that persists.
+- **SEO and meta**: semantic headings, a descriptive `title` and meta description, Open Graph image, favicon set, `theme-color` metas generated from the `bg` tokens (`tokens.meta.html`).
+- **Dark mode**: `color-scheme: light dark` with a `prefers-color-scheme` default. A manual toggle only when no doc constraint forbids it (otherwise build with `tokens.mjs --no-theme-attr`).

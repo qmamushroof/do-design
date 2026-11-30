@@ -1,4 +1,4 @@
-# Mode — system
+# Mode: system
 
 `/do-design system [path]`: create, extract or complete a design system only.
 
