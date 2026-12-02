@@ -14,7 +14,7 @@
 - **Verify** with screenshots at 600 and 375, light and dark.
 
 ## Other surfaces
-- **Browser extension**: popup 360–400 wide, ≤ 600 tall; options page; follow the host browser's light/dark.
+- **Browser extension, CLI/TUI, editor extension, chat app**: see `browser-extension.md`, `cli.md`, `editor-extension.md`, `chat-apps.md`.
 - **TV / 10-foot**: focus-driven navigation with a large visible focus state, ≥ 24px text, a 5% safe area, and no hover.
 - **Watch / widget**: one glanceable fact and one action, with high contrast.
 - **Kiosk**: huge targets (≥ 60px), an idle-reset timeout, no keyboard assumptions, and accessibility height reach.

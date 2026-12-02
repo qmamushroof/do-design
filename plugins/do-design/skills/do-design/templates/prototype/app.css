@@ -124,6 +124,19 @@ code, kbd, samp, .mono { font-family: var(--font-mono); font-size: 0.92em; }
 }
 @keyframes dd-pulse { to { opacity: 0.55; } }
 
+/* ---------- terminal transcript (CLI prototypes; see platforms/cli.md). ANSI roles map to semantic tokens. */
+.terminal { margin: 0; max-width: calc(80ch + 2 * var(--space-4)); border: var(--border-thin) solid var(--border); border-radius: var(--radius-md); background: var(--surface-sunken); }
+.terminal-narrow { max-width: calc(40ch + 2 * var(--space-4)); }
+.terminal-bar { padding: var(--space-2) var(--space-4); border-bottom: var(--border-thin) solid var(--border); color: var(--text-muted); font-size: var(--font-size-sm); }
+.terminal-body { margin: 0; padding: var(--space-3) var(--space-4); font-family: var(--font-mono); font-size: var(--font-size-sm); line-height: var(--leading-normal); color: var(--text); white-space: pre-wrap; overflow-wrap: anywhere; }
+.terminal-body kbd, .terminal-body samp { font-size: 1em; }
+.terminal-body b { font-weight: var(--weight-bold); }
+.t-muted { color: var(--text-muted); }
+.t-accent { color: var(--accent); }
+.t-success { color: var(--success); }
+.t-warning { color: var(--warning); }
+.t-danger { color: var(--danger); }
+
 /* ---------- forms */
 .field { display: grid; gap: var(--space-1); }
 .field label { font-weight: var(--weight-medium); }

@@ -5,7 +5,7 @@ Pick 1, or 2 to blend. Read only the chosen cards. If nothing fits, use the near
 | slug | keywords |
 |---|---|
 | saas-dashboard | B2B SaaS, analytics, admin panel, metrics, settings, billing |
-| devtools | API, docs, CLI console, infra, observability, logs, IDE |
+| devtools | API, docs, CLI, TUI, terminal, IDE, VS Code extension, browser extension, infra, observability, logs |
 | fintech | bank, payments, wallet, invest, trading, crypto, accounting, expenses |
 | ecommerce | store, shop, catalog, product page, cart, checkout, DTC |
 | marketplace | listings, two-sided, classifieds, gig, sellers/buyers, reviews |

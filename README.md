@@ -8,7 +8,7 @@
 - **Verification**: lint (including a noise budget and AI-tell bans), WCAG contrast, screenshots at 3 breakpoints, browser zoom 50–400% and text zoom 200%, cross-screen consistency, an independent design critique (with a calm/noise score) and an accessibility audit, fixed in up to 3 passes with a mandatory re-score.
 - **Handoff**: component specs, screen specs and a motion spec.
 
-It covers responsive web, iOS/Android, desktop apps and email, with curated rule cards for 24 product domains.
+It covers responsive web, iOS/Android, desktop apps, email, command-line tools (CLI and TUI), editor and IDE extensions (VS Code, JetBrains), browser extensions and chat apps (Slack, Teams, Discord), with curated rule cards for 24 product domains.
 
 ## Install
 
@@ -61,10 +61,10 @@ plugins/do-design/
     modes/                review, system, iterate, config
     questions/bank.md     32 MCQs in 8 rounds, keyed for state + preferences
     rules/                core, anti-slop, accessibility, motion, content
-    platforms/            web, mobile, desktop, email(+other)
+    platforms/            web, mobile, desktop, email(+other), cli, editor-extension, browser-extension, chat-apps
     domains/              24 domain rule cards + index
     templates/            state, brief, DESIGN, audit, handoff, preferences, tokens.json, compare.html
-    templates/prototype/  tested static prototype shell (app.js, app.css, example screens)
+    templates/prototype/  tested static prototype shell (app.js, app.css, example screens incl. terminal transcript)
     scripts/              doctor, state, tokens, contrast, lint, shoot, smoke (Node, no deps)
 scripts/build.mjs         builds dist/do-design standalone skill (+ --install)
 scripts/check.mjs         regression suite: run before every release

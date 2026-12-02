@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ship deploy · Example terminal transcript</title>
+<!-- Paste tokens.meta.html here (theme-color metas). -->
+<link rel="stylesheet" href="tokens.css">
+<link rel="stylesheet" href="app.css">
+<script src="app.js" defer></script>
+</head>
+<body>
+<a class="skip-link" href="#main">Skip to content</a>
+<header class="app-header">
+  <a class="brand" href="index.html">Product</a>
+  <nav class="app-nav" aria-label="Primary">
+    <a href="example.html">Projects</a>
+    <a href="example-terminal.html" aria-current="page">Command line</a>
+  </nav>
+</header>
+
+<!-- CLI transcript screen: one per command. Colours are ANSI roles (t-success = green, t-danger = red,
+     t-warning = yellow, t-accent = cyan, t-muted = dim), drawn with semantic tokens. Meaning never relies on colour:
+     every coloured line also carries a word or symbol. The "edge" state is the same run with NO_COLOR at 40 columns. -->
+<main id="main" class="page-wide">
+  <ol class="breadcrumbs" aria-label="Breadcrumb">
+    <li><a href="index.html">Command line</a></li>
+    <li><span aria-current="page">ship deploy</span></li>
+  </ol>
+  <div class="page-head">
+    <div class="title">
+      <h1>ship deploy</h1>
+      <p class="meta">Uploads a folder and publishes it · exit codes 0, 1, 2 · <code>--json</code> for scripts</p>
+    </div>
+    <div class="actions">
+      <button class="btn btn-ghost" type="button" data-copy-target="#cmd" data-copied="Command copied">Copy command</button>
+    </div>
+  </div>
+  <p class="sr-only" id="cmd">ship deploy ./site</p>
+
+  <div class="stack" data-state="default">
+    <figure class="terminal">
+      <figcaption class="terminal-bar">Success · 80 columns</figcaption>
+      <pre class="terminal-body"><samp><span class="t-muted">$</span> <kbd>ship deploy ./site</kbd>
+<span class="t-muted">Uploading 42 files (1.8 MB)</span>
+✓ <span class="t-success">Deployed</span> site to <span class="t-accent">https://site.example.dev</span> in 6.2s
+<span class="t-muted">Previous version kept for rollback: ship rollback v41</span></samp></pre>
+    </figure>
+    <figure class="terminal">
+      <figcaption class="terminal-bar">Help · ship deploy --help</figcaption>
+      <pre class="terminal-body"><samp>Upload a folder and publish it.
+
+<b>Usage</b>
+  ship deploy &lt;folder&gt; [flags]
+
+<b>Flags</b>
+  -e, --env &lt;name&gt;   Target environment (default: production)
+      --dry-run      Show what would change, upload nothing
+      --json         Print the result as JSON
+  -y, --yes          Skip the confirmation for production
+
+<b>Examples</b>
+  ship deploy ./site
+  ship deploy ./dist --env staging --json
+
+Docs: https://docs.example.dev/cli/deploy</samp></pre>
+    </figure>
+  </div>
+
+  <div data-state="empty" class="stack">
+    <figure class="terminal">
+      <figcaption class="terminal-bar">Empty folder</figcaption>
+      <pre class="terminal-body"><samp><span class="t-muted">$</span> <kbd>ship deploy ./site</kbd>
+<span class="t-warning">warning:</span> ./site has no files to upload. Nothing was published.
+Build first, for example: npm run build</samp></pre>
+    </figure>
+  </div>
+  <div data-state="loading" class="stack">
+    <figure class="terminal">
+      <figcaption class="terminal-bar">In progress (TTY only; piped output prints one line per step)</figcaption>
+      <pre class="terminal-body"><samp><span class="t-muted">$</span> <kbd>ship deploy ./site</kbd>
+Uploading  [=========&gt;          ]  19/42 files  ETA 4s</samp></pre>
+    </figure>
+  </div>
+  <div data-state="error" class="stack">
+    <figure class="terminal">
+      <figcaption class="terminal-bar">Error · exit code 1</figcaption>
+      <pre class="terminal-body"><samp><span class="t-muted">$</span> <kbd>ship deploy ./site</kbd>
+<span class="t-danger">error:</span> not signed in (E_AUTH)
+Your session expired 2 days ago. Sign in and run the command again:
+  ship login
+Docs: https://docs.example.dev/errors/E_AUTH</samp></pre>
+    </figure>
+  </div>
+  <div data-state="edge" class="stack">
+    <figure class="terminal terminal-narrow">
+      <figcaption class="terminal-bar">NO_COLOR=1 · 40 columns</figcaption>
+      <pre class="terminal-body"><samp>$ ship deploy ./site
+Uploading 42 files (1.8 MB)
+ok Deployed site to
+   https://site.example.dev
+   in 6.2s
+Rollback: ship rollback v41</samp></pre>
+    </figure>
+  </div>
+</main>
+</body>
+</html>

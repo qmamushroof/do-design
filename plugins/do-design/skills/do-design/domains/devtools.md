@@ -1,5 +1,5 @@
 # Developer tools
-Scope: developer tools, APIs, docs sites, CLI web consoles, infra, observability, CI/CD, databases. Related: saas-dashboard, ai-product, productivity, startup-landing.
+Scope: developer tools, APIs, docs sites, CLIs and TUIs, IDE and browser extensions, web consoles, infra, observability, CI/CD, databases. Related: saas-dashboard, ai-product, productivity, startup-landing. Surface rules: `platforms/cli.md`, `platforms/editor-extension.md`, `platforms/browser-extension.md`.
 ## Users & trust drivers
 - Engineers on large desktop screens, often dark mode, keyboard-first; on-call users under high stress during incidents.
 - Trust = copy-pasteable code that works, honest limits/pricing, precise errors, fast pages, no marketing between them and docs.
@@ -28,5 +28,5 @@ Scope: developer tools, APIs, docs sites, CLI web consoles, infra, observability
 - Generic "Build faster. Ship smarter." hero with no code or product shown above the fold.
 - Emoji-laden docs, mascots crowding content, docs search that ignores API symbols.
 ## Research seeds
-- Exemplars: Stripe Docs, Vercel, Supabase, Linear, Tailscale, Resend, Fly.io, Honeycomb.
+- Exemplars: Stripe Docs, Vercel, Supabase, Linear, Tailscale, Resend, Fly.io, Honeycomb; CLIs: GitHub CLI, Vercel CLI, Charm tools (gum, glow), lazygit; extensions: GitLens, Error Lens, Thunder Client.
 - Queries: "best developer documentation sites 2026", "developer tool landing page design", "observability UI log viewer design".

@@ -15,11 +15,12 @@ The single source of truth is `<out>/tokens.json` (DTCG-style; format in `templa
 1. `node $S/tokens.mjs <out>/tokens.json <out>` (add `--tailwind` for Tailwind v4 targets; add `--no-theme-attr` if a doc constraint forbids a manual theme toggle). It also writes `tokens.meta.html` with the `theme-color` metas.
 2. `node $S/contrast.mjs <out>/tokens.json`. Fix failures in `tokens.json` and regenerate. Zero failures is required. Use `--md` when a doc needs the full table.
 3. Stack target: wire the tokens into the stack's theme (Tailwind `@theme`, a CSS vars import, a MUI/Chakra theme, a Flutter `ThemeData`, a SwiftUI asset catalog/extension). Reference the generated values; don't re-type them.
+4. Host-themed surfaces: a CLI maps semantic colour tokens to ANSI roles (record the mapping in `DESIGN.md`); an editor extension aliases them to host variables (`--vscode-*`) with the generated values as fallbacks; a chat app uses the host's styling and needs only content tokens (voice, structure). Contrast still runs on the fallbacks.
 
 ## 3. Components
 - Inventory = the union of the "Key components" column in `brief.md`, plus the required shell components: `.page`, `.page-wide`, `.page-head` (title left; actions right, ordered ghost, ghost, ⋯, primary), numbered list, empty state, notice, section heading, status (icon + word). Don't build a generic kit.
 - Each component specifies: anatomy, variants (explicit; no boolean-prop soup), sizes, and states: default, hover, focus-visible, active, disabled (with reason), loading, invalid, selected (as applicable). Also its tokens and a11y role/keyboard (patterns from `rules/accessibility.md`).
-- Platform conventions come from `platforms/<p>.md`. Page frame from `platforms/web.md` "Page frame" and the `frame` answer.
+- Platform conventions come from `platforms/<p>.md`. Page frame from `platforms/web.md` "Page frame" and the `frame` answer (skip the frame for CLI, editor extension and chat surfaces; their host sets it).
 
 ## 4. Document
 - `<out>/DESIGN.md` from `templates/DESIGN.md`: principles (3, specific), token tables, type specimen, page frame, component specs, noise budget, do/don't pairs. It must be concise enough for an agent to follow.

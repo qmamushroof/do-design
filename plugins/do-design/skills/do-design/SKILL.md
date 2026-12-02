@@ -1,6 +1,6 @@
 ---
 name: do-design
-description: End-to-end UI/UX design. Interviews the user with multiple-choice questions (skippable), researches real products for inspiration, then produces a design brief, IA and flows, a complete design system (tokens + components), a clickable responsive prototype, and a verified audit + developer handoff. Covers web, mobile, desktop and email. Use when the user asks to design, redesign, prototype or mock up a UI, build a design system, or review a UI's design. Modes - review, system, iterate, config.
+description: End-to-end UI/UX design. Interviews the user with multiple-choice questions (skippable), researches real products for inspiration, then produces a design brief, IA and flows, a complete design system (tokens + components), a clickable responsive prototype, and a verified audit + developer handoff. Covers web, mobile, desktop, email, CLI/TUI, editor (VS Code, JetBrains) and browser extensions, and chat apps. Use when the user asks to design, redesign, prototype or mock up a UI, build a design system, or review a UI's design. Modes - review, system, iterate, config.
 argument-hint: "[review|system|iterate|config] [skip|quick|standard|deep] [brief | path | url]"
 allowed-tools: Read, Write, Edit, Glob, Grep, WebSearch, WebFetch, Bash(node *)
 ---

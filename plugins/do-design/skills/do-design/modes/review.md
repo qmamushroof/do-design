@@ -4,6 +4,7 @@
 
 1. **Target.** A path to a folder or file, a URL, or a running dev-server route. If none is given, ask with an MCQ listing likely candidates found via Glob (pages and routes).
 2. **Context.** Read `.do-design/rules.md`, preferences, and `DESIGN.md` or theme files if they exist. Infer the domain → read 1 domain card and the platform file.
+   - Non-browser targets: a CLI is reviewed from its help and output (run `--help` and sample commands, also piped, `NO_COLOR=1`, `COLUMNS=40`) and its message strings; an editor or browser extension from its manifest (`contributes`, `manifest.json`) plus webview or popup code; a chat app from its message payloads. Lint and shoot apply only to their HTML parts.
 3. **Collect evidence** (parallel):
    - `node $S/lint.mjs <dir>`, adding `--tokens` if a `tokens.json` exists.
    - `node $S/shoot.mjs <url|file> --out <out>/review/shots --sizes 375,768,1280 --zoom --consistency`.

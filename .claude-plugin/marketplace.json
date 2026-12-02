@@ -5,7 +5,7 @@
     {
       "name": "do-design",
       "source": "./plugins/do-design",
-      "description": "End-to-end UI/UX design: MCQ interview, web research, brief + IA, design system, clickable prototype, verification and handoff."
+      "description": "End-to-end UI/UX design: MCQ interview, web research, brief + IA, design system, clickable prototype, verification and handoff. Web, mobile, desktop, email, CLI/TUI, editor and browser extensions, chat apps."
     }
   ]
 }

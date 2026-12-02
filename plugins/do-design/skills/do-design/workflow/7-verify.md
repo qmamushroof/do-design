@@ -11,6 +11,7 @@ Write `<out>/audit.md` from `templates/audit.md`. Loop up to 3 passes. Each pass
    - Browser tool: screenshot the same sizes manually, plus browser zoom 50%, 200% and 400% at 1280.
    - Blockers: console errors, blank main content, a state that shows nothing new, horizontal overflow (including at 200%/400% zoom), broken images, clipped or overlapping text at zoom. Majors: failed requests, focus without outline or shadow (check it visually), targets under 24px, frame inconsistency within an archetype.
    - **Look at the PNGs** of every reference screen and every state. A "0 blockers" report does not replace looking.
+   - Non-browser surfaces add the "Verify" line of their platform file: a CLI runs piped, with `NO_COLOR=1` and `COLUMNS=40`; an editor extension is shot in Dark+, Light+ and High Contrast; a browser extension at its fixed popup and panel sizes. Zoom checks apply to HTML prototypes and webviews, not to real terminal output.
 4. **Review**: spawn in parallel:
    - `design-critic` (full mode) with screenshot paths, `brief.md`, `DESIGN.md`, `rules/anti-slop.md`, and the `shoot.mjs --consistency` output.
    - `a11y-auditor` with prototype paths, the lint, contrast and shoot (zoom) output.

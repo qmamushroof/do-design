@@ -5,8 +5,9 @@ Rewrite option text to fit the product. Keep labels ≤5 words and descriptions 
 If a project doc sets the value (see `state.md` `## Doc constraints`), option 1 is "Keep: per <file>" for `type`, `color`, `radius`, `density`, `theme`, `voice`.
 
 ## R1 Foundation (every depth; asked together with depth when depth is unknown)
-- `product` [Product] What are we designing? → Marketing/landing site · Web app · Dashboard/admin · Mobile app · Desktop app · E-commerce · Email set
-- `platforms` [Platforms] `multi` Which platforms and primary device? → Responsive web, mobile-first · Responsive web, desktop-first · iOS + Android · Desktop app
+- `product` [Product] What are we designing? → Marketing/landing site · Web app · Dashboard/admin · Mobile app · Desktop app · E-commerce · Email set · CLI/TUI tool · Editor/IDE extension · Browser extension · Chat app/bot
+- `platforms` [Platforms] `multi` Which platforms and primary device? → Responsive web, mobile-first · Responsive web, desktop-first · iOS + Android · Desktop app · Terminal (CLI/TUI) · Editor/IDE (VS Code, JetBrains) · Browser extension · Chat (Slack, Teams, Discord)
+- Only 4 options fit one question: show the 4 most likely for the brief and the detected stack (phase 0), and let Other cover the rest. For `product` and `platforms`, a detected CLI, extension or bot stack is option 1.
 - `audience` [Audience] Who are the primary users? → General consumers · Professionals/experts · Internal team · Specific group (kids, seniors, clinicians…)
 - `avoid` [Avoid] `multi` What should this design avoid? → Generic AI look (em dashes, pill badges, glow, gradients) · Too many colours · Busy borders and boxes · Monospace everywhere (Other: type your own)
 - `goal` [Goal] What's the #1 action the design must drive? → Sign up/convert · Complete a core task fast · Monitor and decide · Browse and discover (ask in R2 if R1 is full)
