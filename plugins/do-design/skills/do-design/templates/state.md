@@ -17,7 +17,7 @@ updated: <YYYY-MM-DD>
 - [ ] 2: research has N exemplars with screenshots
 - [ ] 3: read content.md
 - [ ] 3: content model sourced (file:line or NEW)
-- [ ] 4: read anti-slop.md · core.md · platform file
+- [ ] 4: read anti-slop.md · core.md · platform file · pattern files
 - [ ] 4: gates passed (slop, distinctness, quiet baseline, noise lint)
 - [ ] 4: one CSS per direction
 - [ ] 5: contrast clean
@@ -42,6 +42,7 @@ shots: <playwright | browser-tool | none>
 prefs: <files loaded, keys pre-answered>
 domains: <slug(s)>
 platforms: <file(s)>
+patterns: <file(s) or none>
 scope_docs: <relative paths or none>
 
 ## Doc constraints

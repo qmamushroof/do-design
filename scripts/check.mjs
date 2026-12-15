@@ -2,6 +2,7 @@
 // Repo regression suite. Guards every failure from the 2026-11-25 run report so it cannot recur.
 // Usage: node scripts/check.mjs [--no-browser]
 //   1. Source hygiene: no em dashes and no absolute local paths in shipped plugin files or README.
+//   1b. Knowledge structure: domains/, platforms/, patterns/ match their _index.md; size and shape limits.
 //   2. lint.mjs on fixtures: every rule fires on the bad patterns and stays quiet on the valid ones.
 //   3. contrast.mjs / tokens.mjs / state.mjs behaviour.
 //   4. Browser (skipped if Playwright is missing or --no-browser): the prototype template passes
@@ -41,6 +42,30 @@ for (const f of files) {
   if (abs >= 0) { dirty++; ok(false, `absolute local path in ${rel(f)} (line ${abs + 1})`); }
 }
 if (!dirty) ok(true, `${files.length} shipped files: no em dashes, no absolute local paths`);
+
+// ---- 1b. knowledge structure: every domain/platform/pattern file is indexed, and the index lists only real files
+for (const dir of ['domains', 'platforms', 'patterns']) {
+  const d = join(skill, dir);
+  const mds = readdirSync(d).filter((f) => f.endsWith('.md') && f !== '_index.md').map((f) => f.slice(0, -3));
+  const idx = existsSync(join(d, '_index.md')) ? readFileSync(join(d, '_index.md'), 'utf8') : '';
+  const listed = [...idx.matchAll(/^\| *([a-z0-9][a-z0-9-]*) *\|/gm)].map((m) => m[1]).filter((s) => s !== 'slug');
+  const missing = mds.filter((s) => !listed.includes(s));
+  const ghost = listed.filter((s) => !mds.includes(s));
+  ok(idx && !missing.length && !ghost.length, `${dir}/_index.md matches ${mds.length} files${missing.length ? ` (unlisted: ${missing})` : ''}${ghost.length ? ` (no file: ${ghost})` : ''}`);
+  const bad = [];
+  for (const s of mds) {
+    const text = readFileSync(join(d, `${s}.md`), 'utf8');
+    const n = text.trimEnd().split('\n').length;
+    if (dir === 'domains') {
+      const heads = ['## Users & trust drivers', '## Must-have patterns', '## Domain rules', '## Research seeds'].filter((h) => !text.includes(h));
+      if (n > 32 || heads.length) bad.push(`${s} (${n} lines${heads.length ? `, missing ${heads}` : ''})`);
+    }
+    if (dir === 'platforms' && (n > 27 || !/\bPrototype\b/.test(text))) bad.push(`${s} (${n} lines${/\bPrototype\b/.test(text) ? '' : ', no Prototype line'})`);
+    if (dir === 'patterns' && n > 30) bad.push(`${s} (${n} lines)`);
+  }
+  const limit = { domains: '<= 32 lines, required headings', platforms: '<= 27 lines, Prototype line', patterns: '<= 30 lines' }[dir];
+  ok(!bad.length, `${dir}: ${limit}${bad.length ? `: ${bad.join('; ')}` : ''}`);
+}
 
 // ---- 2. lint fixtures
 const lint = run('lint.mjs', [join(fx, 'noisy'), '--tokens', join(fx, 'noisy', 'tokens.json'), '--json']);

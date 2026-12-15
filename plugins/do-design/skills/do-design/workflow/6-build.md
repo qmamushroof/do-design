@@ -11,7 +11,8 @@ Read now: `rules/content.md`, `rules/motion.md` and `rules/accessibility.md` (al
   - Icons: one set, via `<script src="https://code.iconify.design/iconify-icon/2.1.0/iconify-icon.min.js">`, then `<iconify-icon icon="<set>:<name>">`. Or an inline SVG sprite. Self-hosted only for PWA/CSP projects.
   - Fonts: Google Fonts or Fontsource links with `display=swap` and preconnect. **If the project is a PWA, offline-first or has a CSP, use local files** (`@fontsource` or `/fonts`) only, and list the exact weight files to precache in the handoff. Load only the weights in `tokens.json`.
 - **Stack target**: an isolated route or folder. Reuse existing components where they meet the spec; otherwise build them in `prototype/components/`. Port the behaviours of `templates/prototype/app.js` (same a11y patterns). Use project conventions (TS, lint rules, file naming).
-- **Mobile / desktop / email / CLI / editor extension / browser extension / chat app**: follow `platforms/<p>.md` (device frame, window chrome, table email, terminal transcript from `templates/prototype/example-terminal.html`, workbench chrome, popup at its real size, message mocks).
+- **Any non-web surface** (mobile, desktop, email, CLI, extensions, chat app, watch, TV, car, voice, XR, kiosk, game UI, OS surfaces): follow the "Prototype" line of `platforms/<p>.md` (device frame, window chrome, table email, terminal transcript from `templates/prototype/example-terminal.html`, safe zones, spec files).
+- **Patterns**: apply each chosen `patterns/<p>.md`. Realtime screens start from `templates/prototype/example-live.html` (connection status, data-as-of, pause on hover, no reduced-motion flash).
 
 ## Behaviour (from the template; extend, never weaken)
 - Real navigation: every link and button goes somewhere or does something. No `href="#"`.

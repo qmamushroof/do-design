@@ -19,3 +19,4 @@
 - **Landing pages**: one message per section, proof close to the claim, a primary CTA repeated at natural decision points (not every section), and a scannable pricing table with feature comparison.
 - **SEO and meta**: semantic headings, a descriptive `title` and meta description, Open Graph image, favicon set, `theme-color` metas generated from the `bg` tokens (`tokens.meta.html`).
 - **Dark mode**: `color-scheme: light dark` with a `prefers-color-scheme` default. A manual toggle only when no doc constraint forbids it (otherwise build with `tokens.mjs --no-theme-attr`).
+- **Prototype**: the template as is (`templates/prototype/`), one HTML file per screen; shoot at 375 and 1280 plus zoom.

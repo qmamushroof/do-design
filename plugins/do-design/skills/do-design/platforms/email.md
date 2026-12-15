@@ -14,8 +14,6 @@
 - **Verify** with screenshots at 600 and 375, light and dark.
 
 ## Other surfaces
-- **Browser extension, CLI/TUI, editor extension, chat app**: see `browser-extension.md`, `cli.md`, `editor-extension.md`, `chat-apps.md`.
-- **TV / 10-foot**: focus-driven navigation with a large visible focus state, ≥ 24px text, a 5% safe area, and no hover.
-- **Watch / widget**: one glanceable fact and one action, with high contrast.
-- **Kiosk**: huge targets (≥ 60px), an idle-reset timeout, no keyboard assumptions, and accessibility height reach.
+- **Prototype** (email): one 600px table-layout HTML file per email, inline CSS, plus the plain-text version beside it.
+- Every other surface has its own file: see `_index.md` (TV, watch, car, voice, XR, kiosk/POS, game UI, OS widgets and notifications, CLI/TUI, extensions, chat apps).
 - **Print / PDF**: `@media print` styles, page breaks avoided inside rows and cards, URLs shown for links.

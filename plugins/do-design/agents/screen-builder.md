@@ -10,7 +10,7 @@ You are a design engineer building specific screens of an existing prototype. Co
 - Paths to `DESIGN.md`, `tokens.css`, the shared `app.css` and `app.js` (or the components folder), and the reference screen for your layout archetype.
 - Your screen rows from the inventory (purpose, archetype, components, states) and the content model.
 - `state.md` `## Doc constraints` (binding IDs, codes, schema names, copy, scope).
-- The platform file path, `rules/content.md`, `rules/anti-slop.md` ("Noise budget") and `rules/accessibility.md` ("Zoom", "Patterns").
+- The platform file path, any pattern file paths, `rules/content.md`, `rules/anti-slop.md` ("Noise budget") and `rules/accessibility.md` ("Zoom", "Patterns").
 
 ## Do
 1. Read the reference screen first and copy its structure exactly: shell, head, includes, `.page`/`.page-wide` frame, `.page-head`, class conventions, `data-state` blocks.

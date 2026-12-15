@@ -6,7 +6,7 @@ Pick 1, or 2 to blend. Read only the chosen cards. If nothing fits, use the near
 |---|---|
 | saas-dashboard | B2B SaaS, analytics, admin panel, metrics, settings, billing |
 | devtools | API, docs, CLI, TUI, terminal, IDE, VS Code extension, browser extension, infra, observability, logs |
-| fintech | bank, payments, wallet, invest, trading, crypto, accounting, expenses |
+| fintech | bank, payments, wallet, invest, retail brokerage, crypto, web3 wallet, insurance, accounting, expenses (pro trading: trading-markets) |
 | ecommerce | store, shop, catalog, product page, cart, checkout, DTC |
 | marketplace | listings, two-sided, classifieds, gig, sellers/buyers, reviews |
 | healthcare | patient portal, telehealth, clinic, EHR, pharmacy, appointments |
@@ -23,8 +23,16 @@ Pick 1, or 2 to blend. Read only the chosen cards. If nothing fits, use the near
 | portfolio-agency | portfolio, agency, studio, photographer, creative showcase |
 | startup-landing | landing page, marketing site, waitlist, pricing page, launch |
 | gov-nonprofit | government, civic, public service, charity, NGO, donations |
-| professional-services | law firm, consulting, accounting firm, clinic site, B2B services |
-| logistics-industrial | logistics, fleet, IoT, manufacturing, energy, field service |
+| professional-services | law firm, legal, legal tech, contracts, consulting, accounting firm, clinic site, B2B services |
+| logistics-industrial | logistics, fleet, industrial IoT, SCADA, manufacturing, energy, field service |
 | hr-recruiting | jobs, ATS, hiring, HRIS, payroll, employee portal |
 | events-ticketing | events, conference, tickets, venue, seat map, RSVP |
-| gaming-entertainment | games, launcher, esports, music, entertainment, fan sites |
+| gaming-entertainment | games, launcher, esports, music, entertainment, fan sites, betting, casino, sportsbook (add responsible-gambling limits) |
+| trading-markets | trading terminal, order book, depth, DOM ladder, blotter, order ticket, exchange, brokerage pro, crypto exchange, derivatives, market data |
+| security-ops | SOC, SIEM, EDR, threat intel, incident response, alerts triage, vulnerability, compliance, IAM console |
+| creative-tools | design tool, canvas, whiteboard, photo, video editor, audio, DAW, 3D, CAD, animation, timeline |
+| data-analytics | BI, dashboards builder, notebooks, SQL editor, data catalog, ETL, ML ops, spreadsheet, reporting |
+| maps-geospatial | maps, GIS, geospatial, routing, location, tracking map, dispatch, field map, layers |
+| communications | video call, meetings, VoIP, softphone, contact center, live chat support, inbox, email client, streaming studio |
+| mobility-automotive | ride hailing, EV charging, car companion app, scooters, transit, parking, navigation, fleet driver |
+| smart-home-iot | smart home, consumer IoT, devices, thermostat, cameras, energy monitor, hub app, Matter |

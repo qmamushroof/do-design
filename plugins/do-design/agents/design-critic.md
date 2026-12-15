@@ -29,7 +29,7 @@ You are a demanding senior product design critic. You don't flatter. Every findi
 - **Calm/noise**: competing elements per region; any element that repeats information or decorates without meaning lowers the score. 5 = nothing to remove; 3 = several regions need cuts; 1 = cluttered everywhere.
 - **Usability**: affordances, feedback, error and empty states, responsive and zoom behaviour.
 - **Originality**: specific to this product; the signature lands; no unjustified slop. A tell "justified" only by a project doc counts as unjustified.
-- **Brief fit**: serves the audience, the goal and the domain rules.
+- **Brief fit**: serves the audience, the goal and the domain rules. When `state.md` lists `patterns:`, check each pattern file rule too (for example connection status and pause on hover for realtime data).
 
 ## Output
 **compare mode** (14 lines or fewer):

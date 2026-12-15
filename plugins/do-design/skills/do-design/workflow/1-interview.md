@@ -21,7 +21,7 @@ Until depth is known, round 1 is the same for every depth, so nothing is wasted.
 - If an answer is "skip", "defaults" or "you decide" (typed via Other), stop asking. Use the recommendations for everything left, but still record `avoid` defaults: generic AI look, too many colours, busy borders.
 
 ## After round 1
-- Pick 1–2 domain cards from `domains/_index.md`. Read them; blend them if the product spans two. Pick the platform file(s) from `platforms/`.
+- Pick 1–2 domain cards from `domains/_index.md`. Read them; blend them if the product spans two. Pick the platform file(s) from `platforms/_index.md` and 0-2 interaction patterns from `patterns/_index.md` (realtime data, dense workspace, canvas editor, multiplayer, charts). Read only those. If nothing fits, use the nearest file plus research and note the gap in `state.md`. Record them as `domains:`, `platforms:`, `patterns:`.
 - **Start research now**: spawn `design-researcher` in the background (see `workflow/2-research.md`). The remaining rounds run while it works; send `refs` to it as soon as they arrive.
 
 ## Skip mode

@@ -159,6 +159,19 @@ dialog { width: min(32rem, 100% - 2 * var(--space-4)); max-height: calc(100dvh -
 dialog::backdrop { background: color-mix(in oklch, var(--neutral-950) 45%, transparent); }
 dialog .actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: var(--space-2); margin-top: var(--space-6); }
 
+/* ---------- live data (example-live.html): fixed columns and tabular numbers so ticks never shift layout. */
+.table-wrap { overflow-x: auto; }
+.data-table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+.data-table th, .data-table td { padding: var(--space-2) var(--space-3); border-bottom: var(--border-thin) solid var(--border); text-align: start; white-space: nowrap; }
+.data-table th { color: var(--text-muted); font-size: var(--font-size-sm); font-weight: var(--weight-medium); }
+.data-table .num { text-align: end; }
+.kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr)); gap: var(--space-4); margin: 0 0 var(--space-6); }
+.kpis div { display: grid; gap: var(--space-1); }
+.kpis dt { color: var(--text-muted); font-size: var(--font-size-sm); }
+.kpis dd { margin: 0; font-size: var(--font-size-lg); font-weight: var(--weight-medium); font-variant-numeric: tabular-nums; }
+.tick-up { box-shadow: inset 0 calc(-1 * var(--border-thick)) 0 var(--success); }
+.tick-down { box-shadow: inset 0 calc(-1 * var(--border-thick)) 0 var(--danger); }
+
 /* ---------- toasts (visual; announced via #dd-status) */
 .toasts { position: fixed; inset-inline-end: var(--space-4); bottom: var(--space-4); z-index: var(--z-toast); display: grid; gap: var(--space-2); max-width: min(24rem, calc(100vw - 2 * var(--space-4))); }
 .toast { padding: var(--space-3) var(--space-4); background: var(--text); color: var(--bg); border-radius: var(--radius-md); box-shadow: var(--elevation-2); }

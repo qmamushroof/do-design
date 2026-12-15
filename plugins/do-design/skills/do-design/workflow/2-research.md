@@ -5,6 +5,7 @@ Start this right after interview round 1. It runs in the background while the re
 ## Spawn `design-researcher` with
 - Brief (2–3 lines), product type, platform, audience, goal.
 - Domain card path(s), and the "Research seeds" section pasted in.
+- Platform and pattern file paths (`platforms/<p>.md`, `patterns/<p>.md`) when chosen, so exemplars cover the surface and interaction model.
 - User references (`refs`) and anything to avoid (`avoid`), if known.
 - `state.md` `## Doc constraints` (pasted) and the `scope_docs:` file paths. Recommendations must stay inside them.
 - `shots` tool mode from `state.md`, and output paths `<out>/research.md`, `<out>/research/`.

@@ -1,0 +1,166 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Watchlist · Example live data screen</title>
+<!-- Paste tokens.meta.html here (theme-color metas). -->
+<link rel="stylesheet" href="tokens.css">
+<link rel="stylesheet" href="app.css">
+<script src="app.js" defer></script>
+</head>
+<body>
+<a class="skip-link" href="#main">Skip to content</a>
+<header class="app-header">
+  <a class="brand" href="index.html">Product</a>
+  <nav class="app-nav" aria-label="Primary">
+    <a href="example.html">Projects</a>
+    <a href="example-live.html" aria-current="page">Watchlist</a>
+  </nav>
+</header>
+
+<!-- Realtime rules (patterns/realtime-data.md): connection state always visible as text, data-as-of shown,
+     rows never reorder or move under the pointer, updates pause on hover/focus, no flash under reduced motion,
+     the live region announces only user-relevant thresholds, never every tick. -->
+<main id="main" class="page-wide">
+  <div class="page-head">
+    <div class="title">
+      <h1>Core watchlist</h1>
+      <p class="meta">
+        <span data-state="default edge" class="status status-success">Live</span>
+        <span data-state="paused" class="status status-neutral">Paused</span>
+        <span data-state="reconnecting" class="status status-warning">Reconnecting, attempt 2 of 5</span>
+        <span data-state="stale" class="status status-warning">Delayed 2 min</span>
+        <span data-state="error" class="status status-danger">Disconnected</span>
+        <span data-state="loading" class="status status-neutral">Connecting</span>
+        <span data-state="empty" class="status status-success">Live</span>
+        · Data as of <time id="asof" datetime="2026-12-15T14:32:05Z">14:32:05 UTC</time>
+        <span id="hover-note" hidden> · Updates held while you read</span>
+      </p>
+    </div>
+    <div class="actions">
+      <a class="btn btn-primary" href="example.html">Add symbol</a>
+      <button class="btn btn-outline" type="button" id="pause" aria-pressed="false" data-state="default paused edge">Pause updates</button>
+    </div>
+  </div>
+
+  <div data-state="paused" class="notice stack">
+    <p>Updates paused. 14 price changes are waiting. Values below are from 14:32:05 UTC.</p>
+    <div class="row"><button class="btn btn-primary" type="button" id="resume">Resume and apply</button></div>
+  </div>
+  <div data-state="reconnecting" class="notice stack">
+    <p>Connection dropped at 14:31:50 UTC. Values below are the last received. Missed updates load once the feed is back.</p>
+  </div>
+  <div data-state="stale" class="notice stack">
+    <p>The feed is behind by about 2 minutes. Do not trade on these prices until the status returns to Live.</p>
+  </div>
+  <div data-state="error" class="notice notice-danger stack">
+    <h2>Price feed disconnected</h2>
+    <p>Five reconnect attempts failed. Values below are from 14:31:50 UTC and are not updating.</p>
+    <div class="row"><button class="btn btn-primary" type="button" id="retry">Try again</button></div>
+  </div>
+
+  <div data-state="default paused reconnecting stale error">
+    <dl class="kpis" aria-label="Watchlist summary">
+      <div><dt>Day change</dt><dd id="kpi-change">+0.84%</dd></div>
+      <div><dt>Advancers</dt><dd id="kpi-adv">4 of 6</dd></div>
+      <div><dt>Feed latency</dt><dd id="kpi-lat">42 ms</dd></div>
+    </dl>
+    <div class="table-wrap" role="region" aria-label="Watchlist prices" tabindex="0" id="board">
+      <table class="data-table">
+        <thead><tr><th scope="col">Symbol</th><th scope="col" class="num">Last</th><th scope="col" class="num">Change</th><th scope="col" class="num">Volume</th></tr></thead>
+        <tbody id="rows">
+          <tr data-sym="VELA"><th scope="row">VELA</th><td class="num" data-last>182.40</td><td class="num" data-chg>+1.20%</td><td class="num" data-vol>1.24M</td></tr>
+          <tr data-sym="NOVA"><th scope="row">NOVA</th><td class="num" data-last>47.15</td><td class="num" data-chg>−0.35%</td><td class="num" data-vol>860K</td></tr>
+          <tr data-sym="ORBT"><th scope="row">ORBT</th><td class="num" data-last>9.82</td><td class="num" data-chg>+4.10%</td><td class="num" data-vol>3.02M</td></tr>
+          <tr data-sym="HELX"><th scope="row">HELX</th><td class="num" data-last>311.00</td><td class="num" data-chg>+0.22%</td><td class="num" data-vol>412K</td></tr>
+          <tr data-sym="TIDE"><th scope="row">TIDE</th><td class="num" data-last>63.70</td><td class="num" data-chg>−1.05%</td><td class="num" data-vol>990K</td></tr>
+          <tr data-sym="KILN"><th scope="row">KILN</th><td class="num" data-last>21.48</td><td class="num" data-chg>+0.61%</td><td class="num" data-vol>275K</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <div data-state="edge" class="table-wrap" role="region" aria-label="Watchlist prices, edge cases" tabindex="0">
+    <table class="data-table">
+      <thead><tr><th scope="col">Symbol</th><th scope="col" class="num">Last</th><th scope="col" class="num">Change</th><th scope="col" class="num">Volume</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">BRK.A</th><td class="num">712,480.00</td><td class="num">+0.01%</td><td class="num">1.2K</td></tr>
+        <tr><th scope="row">ORBT <span class="status status-warning">Halted 14:20</span></th><td class="num">9.82</td><td class="num">+4.10%</td><td class="num">3.02M</td></tr>
+        <tr><th scope="row">PENNY</th><td class="num">0.000412</td><td class="num">−38.20%</td><td class="num">1.84B</td></tr>
+        <tr><th scope="row">NEWCO <span class="meta">IPO, no trades yet</span></th><td class="num">n/a</td><td class="num">n/a</td><td class="num">0</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div data-state="empty" class="empty">
+    <h2>This watchlist is empty</h2>
+    <p>Add symbols to see live prices here. Prices update about once a second while the market is open.</p>
+    <a class="btn btn-primary" href="example.html">Browse symbols</a>
+  </div>
+  <div data-state="loading" aria-busy="true">
+    <dl class="kpis" aria-label="Watchlist summary">
+      <div><dt>Day change</dt><dd><span class="skeleton" style="width: 4rem"></span></dd></div>
+      <div><dt>Advancers</dt><dd><span class="skeleton" style="width: 4rem"></span></dd></div>
+      <div><dt>Feed latency</dt><dd><span class="skeleton" style="width: 4rem"></span></dd></div>
+    </dl>
+    <table class="data-table">
+      <caption class="meta">Connecting to the price feed. Prices appear as soon as the first update arrives.</caption>
+      <thead><tr><th scope="col">Symbol</th><th scope="col" class="num">Last</th><th scope="col" class="num">Change</th><th scope="col" class="num">Volume</th></tr></thead>
+      <tbody><tr><th scope="row"><span class="skeleton" style="width: 3rem"></span></th><td class="num"><span class="skeleton" style="width: 4rem"></span></td><td class="num"><span class="skeleton" style="width: 3rem"></span></td><td class="num"><span class="skeleton" style="width: 3rem"></span></td></tr><tr><th scope="row"><span class="skeleton" style="width: 3rem"></span></th><td class="num"><span class="skeleton" style="width: 4rem"></span></td><td class="num"><span class="skeleton" style="width: 3rem"></span></td><td class="num"><span class="skeleton" style="width: 3rem"></span></td></tr><tr><th scope="row"><span class="skeleton" style="width: 3rem"></span></th><td class="num"><span class="skeleton" style="width: 4rem"></span></td><td class="num"><span class="skeleton" style="width: 3rem"></span></td><td class="num"><span class="skeleton" style="width: 3rem"></span></td></tr></tbody>
+    </table>
+  </div>
+</main>
+
+<script>
+  // Simulated feed: about 4 updates a second at most, applied in place (no reordering, fixed column widths).
+  document.addEventListener('dd:ready', () => {
+    if (DD.state !== 'default') return;
+    const board = document.getElementById('board');
+    const asof = document.getElementById('asof');
+    const note = document.getElementById('hover-note');
+    const pauseBtn = document.getElementById('pause');
+    const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+    const fmtChg = (v) => (v >= 0 ? '+' : '−') + Math.abs(v).toFixed(2) + '%';
+    let held = false; let paused = false; let alerted = false; let waiting = 0;
+
+    const hold = (on) => { held = on; note.hidden = !on || paused; };
+    board.addEventListener('pointerenter', () => hold(true));
+    board.addEventListener('pointerleave', () => hold(board.contains(document.activeElement)));
+    board.addEventListener('focusin', () => hold(true));
+    board.addEventListener('focusout', (e) => { if (!board.contains(e.relatedTarget)) hold(false); });
+    pauseBtn.addEventListener('click', () => {
+      paused = !paused;
+      pauseBtn.setAttribute('aria-pressed', String(paused));
+      pauseBtn.textContent = paused ? 'Resume updates' : 'Pause updates';
+      DD.announce(paused ? 'Updates paused' : `Updates resumed, ${waiting} changes applied`);
+      if (!paused) waiting = 0;
+      hold(held);
+    });
+
+    setInterval(() => {
+      if (paused || held) { waiting++; return; }
+      const rows = [...document.querySelectorAll('#rows tr')];
+      const row = rows[Math.floor(Math.random() * rows.length)];
+      const last = row.querySelector('[data-last]');
+      const chg = row.querySelector('[data-chg]');
+      const prev = parseFloat(last.textContent);
+      const next = prev * (1 + (Math.random() - 0.5) / 200);
+      const base = prev / (1 + parseFloat(chg.textContent.replace('−', '-')) / 100);
+      last.textContent = next.toFixed(2);
+      chg.textContent = fmtChg((next / base - 1) * 100);
+      if (!reduced.matches) {
+        const cls = next >= prev ? 'tick-up' : 'tick-down';
+        last.classList.add(cls);
+        setTimeout(() => last.classList.remove(cls), 600);
+      }
+      const now = new Date();
+      asof.dateTime = now.toISOString();
+      asof.textContent = now.toISOString().slice(11, 19) + ' UTC';
+      // Announce thresholds the user set, never ordinary ticks.
+      if (!alerted && row.dataset.sym === 'ORBT' && next > 10) { alerted = true; DD.announce('Alert: ORBT crossed 10.00'); }
+    }, 250);
+  });
+</script>
+</body>
+</html>

@@ -1,6 +1,6 @@
 ---
 name: do-design
-description: End-to-end UI/UX design. Interviews the user with multiple-choice questions (skippable), researches real products for inspiration, then produces a design brief, IA and flows, a complete design system (tokens + components), a clickable responsive prototype, and a verified audit + developer handoff. Covers web, mobile, desktop, email, CLI/TUI, editor (VS Code, JetBrains) and browser extensions, and chat apps. Use when the user asks to design, redesign, prototype or mock up a UI, build a design system, or review a UI's design. Modes - review, system, iterate, config.
+description: End-to-end UI/UX design. Interviews the user with multiple-choice questions (skippable), researches real products for inspiration, then produces a design brief, IA and flows, a complete design system (tokens + components), a clickable responsive prototype, and a verified audit + developer handoff. Covers web, mobile, desktop, email, CLI/TUI, editor (VS Code, JetBrains) and browser extensions, chat apps, watch, TV, car, voice, XR/spatial, kiosk/POS/embedded, game UI and OS widgets, plus realtime data, trading, dense workspace, canvas editor and multiplayer patterns. Use when the user asks to design, redesign, prototype or mock up a UI, build a design system, or review a UI's design. Modes - review, system, iterate, config.
 argument-hint: "[review|system|iterate|config] [skip|quick|standard|deep] [brief | path | url]"
 allowed-tools: Read, Write, Edit, Glob, Grep, WebSearch, WebFetch, Bash(node *)
 ---
@@ -57,7 +57,7 @@ After every phase: tick that phase's checklist boxes in `state.md` with `state.m
 - Every departure from a doc goes into `## Doc deltas` the moment it is decided, and into the handoff's "Spec deltas" table.
 
 ## Token discipline
-- Read only files the current step names. Never bulk-read `domains/`, `platforms/` or `rules/`.
+- Read only files the current step names. Never bulk-read `domains/`, `platforms/`, `patterns/` or `rules/`; each has an `_index.md`.
 - Persist decisions to files; keep only conclusions in context. Never paste generated files into chat.
 - Delegate research, critique, audit and bulk screen building to subagents; they return short summaries.
 - Use scripts in `scripts/` for mechanical work (state, token build, contrast, lint, screenshots) instead of reasoning it out or improvising shell edits.
@@ -67,7 +67,7 @@ After every phase: tick that phase's checklist boxes in `state.md` with `state.m
 2. Project rules `.do-design/rules.md`.
 3. Project product docs (PRD/SPEC/ADR): binding for content facts and scope; visual choices are proposals the user confirms in phase 1 (see "Project docs").
 4. Personal preferences `~/.claude/do-design/preferences.md`.
-5. Domain card `domains/<slug>.md`, platform file `platforms/<p>.md`.
+5. Domain card `domains/<slug>.md`, platform file `platforms/<p>.md`, pattern file `patterns/<p>.md` (platform wins on input and sizing, pattern on behaviour).
 6. `rules/*.md` defaults.
 Hard floor that nothing overrides: accessibility in `rules/accessibility.md`. Hard bans in `rules/anti-slop.md` (em dashes, noise budget) are overridden only by an explicit user answer this run.
 
