@@ -1,0 +1,14 @@
+{
+  "extends": "./tsconfig.base.json",
+  "compilerOptions": {
+    "module": "preserve",
+    "moduleDetection": "legacy",
+    "lib": ["ES2022", "DOM", "DOM.Iterable"],
+    "types": [],
+    "rootDir": "src/skill/prototype",
+    "outDir": "skills/do-design/templates/prototype",
+    "declarationDir": "node_modules/.cache/tsc/browser",
+    "tsBuildInfoFile": "node_modules/.cache/tsc/browser.tsbuildinfo"
+  },
+  "include": ["src/skill/prototype/**/*.ts", "src/skill/dd.d.ts"]
+}

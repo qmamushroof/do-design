@@ -81,7 +81,8 @@ skills/do-design/
   domains/                32 domain rule cards + index
   patterns/               realtime-data, dense-workspace, canvas-editor, multiplayer, charts + index
   templates/              state, brief, DESIGN, audit, handoff, preferences, tokens.json, compare.html, prototype/
-  scripts/                doctor, state, tokens, contrast, lint, shoot, smoke (Node, no deps)
+  scripts/                doctor, state, tokens, contrast, lint, shoot, smoke (Node >= 18, no deps; compiled from src/)
+src/                      strict TypeScript sources for every script and the prototype app.js
 scripts/sync.mjs          stamps name/version/description/agents from .claude-plugin/plugin.json into every manifest
 scripts/build.mjs         builds dist/do-design (+ --zip, --install --agent ...)
 scripts/check.mjs         regression suite: run before every release
@@ -89,4 +90,6 @@ tests/fixtures/           known-bad screens the checks must catch
 ```
 
 ## Development
-Run `node scripts/check.mjs` before committing. To release: bump `version` in `.claude-plugin/plugin.json`, run `node scripts/sync.mjs`, commit, then tag `vX.Y.Z`; the release workflow checks the tag, builds `do-design.zip` and publishes a GitHub release. It fails on any em dash or absolute local path in shipped files, proves every lint and screenshot check fires on the known-bad fixtures (and stays quiet on valid code), and runs the prototype template through lint, behaviour smoke tests and zoom/consistency screenshots. CI runs the same suite on every push.
+All code is strict TypeScript in `src/`: `src/skill/scripts` builds `skills/do-design/scripts/*.mjs`, `src/skill/prototype/app.ts` builds `templates/prototype/app.js`, and `src/repo` builds `scripts/*.mjs`. The compiled JavaScript is committed, so installs still need nothing but Node. Edit the `.mts`/`.ts` file, never the `.mjs`/`.js` it builds. Run `npm ci` once, then `npm run check` (build, then the regression suite) before committing. CI fails if the committed JavaScript does not match `src/`, and `check.mjs` fails on an explicit `any` or `@ts-ignore`.
+
+To release: bump `version` in `.claude-plugin/plugin.json`, run `node scripts/sync.mjs`, commit, then tag `vX.Y.Z`; the release workflow checks the tag, builds `do-design.zip` and publishes a GitHub release. It fails on any em dash or absolute local path in shipped files, proves every lint and screenshot check fires on the known-bad fixtures (and stays quiet on valid code), and runs the prototype template through lint, behaviour smoke tests and zoom/consistency screenshots. CI runs the same suite on every push.

@@ -4,3 +4,4 @@ design/
 .DS_Store
 .tmp-check/
 .tmp-test/
+*.tsbuildinfo

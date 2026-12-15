@@ -16,6 +16,12 @@ jobs:
         run: |
           v=$(node -p "require('./.claude-plugin/plugin.json').version")
           test "v$v" = "$GITHUB_REF_NAME" || { echo "tag $GITHUB_REF_NAME != v$v"; exit 1; }
+      - name: Install build tools
+        run: npm ci
+      - name: Compiled JS matches the TypeScript sources
+        run: |
+          npx tsc -b
+          git diff --exit-code -- skills scripts || { echo "::error::Committed .mjs/app.js differ from src/. Run npm run build and commit."; exit 1; }
       - name: Regression suite (no browser)
         run: node scripts/check.mjs --no-browser
       - name: Build skill zip (claude.ai / Claude Design upload)

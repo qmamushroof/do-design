@@ -5,7 +5,7 @@ argument-hint: "[review|system|iterate|config] [skip|quick|standard|deep] [brief
 license: Apache-2.0
 compatibility: Any Agent Skills harness (Claude Code, claude.ai, OpenCode, Codex, Cursor, Gemini CLI, Copilot, Open Design). Needs file read/write and Node >= 18; web search and Playwright optional.
 metadata:
-  version: "0.3.0"
+  version: "0.3.1"
   homepage: https://github.com/qmamushroof/do-design
 allowed-tools: Read, Write, Edit, Glob, Grep, WebSearch, WebFetch, Bash(node *)
 ---

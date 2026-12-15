@@ -1,0 +1,19 @@
+{
+  "name": "do-design-dev",
+  "private": true,
+  "description": "Build tooling for do-design. TypeScript sources in src/ compile to the shipped .mjs and app.js files.",
+  "type": "module",
+  "engines": {
+    "node": ">=18"
+  },
+  "scripts": {
+    "build": "tsc -b",
+    "verify": "tsc -b && git diff --exit-code -- skills scripts",
+    "check": "tsc -b && node scripts/check.mjs"
+  },
+  "devDependencies": {
+    "@types/node": "^18.19.130",
+    "playwright-core": "^1.48.2",
+    "typescript": "^7.0.2"
+  }
+}

@@ -1,0 +1,15 @@
+{
+  "extends": "./tsconfig.base.json",
+  "compilerOptions": {
+    "module": "nodenext",
+    "moduleResolution": "nodenext",
+    "verbatimModuleSyntax": true,
+    "lib": ["ES2022"],
+    "types": ["node"],
+    "rootDir": "src/repo",
+    "outDir": "scripts",
+    "declarationDir": "node_modules/.cache/tsc/repo",
+    "tsBuildInfoFile": "node_modules/.cache/tsc/repo.tsbuildinfo"
+  },
+  "include": ["src/repo/**/*.mts"]
+}
