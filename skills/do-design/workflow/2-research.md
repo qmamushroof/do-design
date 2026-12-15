@@ -23,6 +23,6 @@ Start this right after interview round 1. It runs in the background while the re
 
 ## Rules
 - Borrow principles, never layouts, branding, copy or assets. The result must not be recognisable as any one product.
-- No research possible (offline, no web tools) → rely on the domain card and say so in `state.md`.
+- No research possible (offline, no web tools) → rely on the domain card research seeds and your own knowledge of named products, write `research.md` headed "Offline: no screenshots", and say so in `state.md`.
 
 Tick phase 2. Next: `workflow/3-strategy.md`. Wait for the interview to finish; research can still be running.

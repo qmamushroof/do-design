@@ -1,5 +1,5 @@
 # do-design preferences
-<!-- Personal: ~/.claude/do-design/preferences.md · Project: .do-design/rules.md (project wins). Keys match questions/bank.md; omit a key to be asked each run. -->
+<!-- Personal: ~/.do-design/preferences.md · Project: .do-design/rules.md (project wins). Keys match questions/bank.md; omit a key to be asked each run. -->
 
 ## Defaults
 depth: standard

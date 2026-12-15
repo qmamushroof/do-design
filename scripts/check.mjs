@@ -2,6 +2,7 @@
 // Repo regression suite. Guards every failure from the 2026-11-25 run report so it cannot recur.
 // Usage: node scripts/check.mjs [--no-browser]
 //   1. Source hygiene: no em dashes and no absolute local paths in shipped plugin files or README.
+//   1a. Portability: manifests in sync (sync.mjs --check), Agent Skills frontmatter valid, no Claude-only paths.
 //   1b. Knowledge structure: domains/, platforms/, patterns/ match their _index.md; size and shape limits.
 //   2. lint.mjs on fixtures: every rule fires on the bad patterns and stays quiet on the valid ones.
 //   3. contrast.mjs / tokens.mjs / state.mjs behaviour.
@@ -13,7 +14,7 @@ import { fileURLToPath } from 'node:url';
 import { spawnSync } from 'node:child_process';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
-const skill = join(root, 'plugins', 'do-design', 'skills', 'do-design');
+const skill = join(root, 'skills', 'do-design');
 const S = join(skill, 'scripts');
 const tmp = join(root, '.tmp-check');
 const fx = join(root, 'tests', 'fixtures');
@@ -30,8 +31,8 @@ mkdirSync(tmp, { recursive: true });
 // ---- 1. source hygiene
 const files = [];
 const walk = (p) => { for (const f of readdirSync(p)) { const q = join(p, f); statSync(q).isDirectory() ? walk(q) : files.push(q); } };
-walk(join(root, 'plugins'));
-files.push(join(root, 'README.md'));
+walk(join(root, 'skills'));
+for (const f of ['README.md', 'GEMINI.md', 'gemini-extension.json', '.claude-plugin/plugin.json', '.claude-plugin/marketplace.json', '.codex-plugin/plugin.json', '.cursor-plugin/plugin.json', '.agents/plugins/marketplace.json']) files.push(join(root, f));
 const ABS = /\b[A-Za-z]:[\\/](?:Users|Documents|home)\b|(?<![\w.:/])\/(?:Users|home)\/[a-z]/;
 let dirty = 0;
 for (const f of files) {
@@ -42,6 +43,32 @@ for (const f of files) {
   if (abs >= 0) { dirty++; ok(false, `absolute local path in ${rel(f)} (line ${abs + 1})`); }
 }
 if (!dirty) ok(true, `${files.length} shipped files: no em dashes, no absolute local paths`);
+
+// ---- 1a. portability across harnesses
+{
+  const s = spawnSync(process.execPath, [join(root, 'scripts', 'sync.mjs'), '--check'], { encoding: 'utf8' });
+  ok(s.status === 0, `manifests in sync with .claude-plugin/plugin.json${s.status ? `: ${s.stdout.trim()}` : ''}`);
+  const md = readFileSync(join(skill, 'SKILL.md'), 'utf8');
+  const fm = md.match(/^---\n([\s\S]*?)\n---\n/)?.[1] ?? '';
+  const name = fm.match(/^name: (.+)$/m)?.[1];
+  const desc = fm.match(/^description: (.+)$/m)?.[1] ?? '';
+  ok(name === 'do-design' && /^[a-z0-9]+(-[a-z0-9]+)*$/.test(name) && desc.length > 0 && desc.length <= 1024,
+    `SKILL.md frontmatter: name matches folder, description ${desc.length}/1024 chars`);
+  ok(md.split('\n').length <= 500, `SKILL.md ${md.split('\n').length} lines (<= 500 for portable harnesses)`);
+  const coupled = files.filter((f) => f.startsWith(skill) && f.endsWith('.md')).flatMap((f) => {
+    const txt = readFileSync(f, 'utf8');
+    const hits = [];
+    if (txt.includes('CLAUDE_PLUGIN_ROOT')) hits.push('CLAUDE_PLUGIN_ROOT');
+    if (/~\/\.claude\/do-design/.test(txt) && !/legacy/.test(txt)) hits.push('~/.claude prefs without legacy note');
+    if (f !== join(skill, 'SKILL.md') && txt.includes('AskUserQuestion')) hits.push('AskUserQuestion (use "Ask", defined in SKILL.md)');
+    return hits.map((h) => `${rel(f)}: ${h}`);
+  });
+  ok(!coupled.length, `skill text is harness-neutral${coupled.length ? `: ${coupled.join('; ')}` : ''}`);
+  const agents = readdirSync(join(skill, 'agents')).filter((f) => f.endsWith('.md'));
+  const used = [...md.matchAll(/^- `([a-z0-9-]+)`:/gm)].map((m) => m[1]);
+  ok(agents.length && used.every((a) => agents.includes(`${a}.md`)), `subagent prompts bundled in skills/do-design/agents (${agents.length})`);
+  ok(!existsSync(join(root, 'agents')), 'no root agents/ (Gemini would load it as its own subagent format)');
+}
 
 // ---- 1b. knowledge structure: every domain/platform/pattern file is indexed, and the index lists only real files
 for (const dir of ['domains', 'platforms', 'patterns']) {

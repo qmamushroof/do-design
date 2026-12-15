@@ -16,16 +16,24 @@ It covers three axes, each with an index and a fallback (nearest file plus resea
 
 ## Install
 
-**As a plugin** (includes dedicated subagents):
-```
-/plugin marketplace add qmamushroof/do-design
-/plugin install do-design@do-design
-```
+do-design is a standard [Agent Skill](https://agentskills.io) (`skills/do-design/SKILL.md`) plus native plugin manifests, so it runs in any harness that reads `SKILL.md`. The repo root is the plugin for every marketplace below.
 
-**As a standalone skill** (gives the exact `/do-design` command):
-```
-node scripts/build.mjs --install        # → ~/.claude/skills/do-design
-```
+| Harness | Install |
+|---|---|
+| **Any harness** (auto-detects Claude Code, OpenCode, Codex, Cursor, Copilot, Gemini CLI, Windsurf and more) | `npx skills add qmamushroof/do-design` |
+| **Claude Code** (plugin, with native subagents) | `/plugin marketplace add qmamushroof/do-design` then `/plugin install do-design@do-design` |
+| **claude.ai, Claude Desktop, Claude Design** | Download `do-design.zip` from [Releases](https://github.com/qmamushroof/do-design/releases), then Customize > Skills > Upload skill. In Claude Design, start with "Use the do-design skill". |
+| **OpenCode** | `npx skills add qmamushroof/do-design -a opencode`, or `node scripts/build.mjs --install --agent opencode` (also adds native `do-design-*` subagents). OpenCode also reads `~/.claude/skills`. |
+| **Codex** | `codex plugin marketplace add qmamushroof/do-design` then `codex plugin add do-design@do-design` |
+| **Cursor** | Cursor Marketplace, or `npx skills add qmamushroof/do-design -a cursor` |
+| **Gemini CLI** | `gemini extensions install https://github.com/qmamushroof/do-design` |
+| **GitHub Copilot** | `npx skills add qmamushroof/do-design`, or `node scripts/build.mjs --install --agent copilot` |
+| **Open Design** | Install the `do-design` community plugin, or point it at `skills/do-design` (has `open-design.json`). |
+| **Anything else** | `node scripts/build.mjs --install --target <skills dir>`, or copy `skills/do-design/` into it. |
+
+`build.mjs --install` takes `--agent claude,opencode,codex,agents,copilot,cursor,gemini` (or `all`) and `--project` to install into the current repo instead of your home folder.
+
+**How it adapts to the harness.** Questions use the harness's question tool when it has one (Claude Code `AskUserQuestion`, OpenCode `question`), otherwise a numbered list in chat. Research, critique, audit and screen building run as native subagents, then generic subagents, then inline. No web tool: research falls back to the domain cards. No shell: script checks are done by reading files.
 
 Requirements: Node ≥ 18. Playwright is optional but recommended. Run `node <skill>/scripts/doctor.mjs --install` once to enable screenshot verification. Without it, the skill falls back to a browser MCP tool or static checks.
 
@@ -45,10 +53,10 @@ Output goes to `design/` (configurable).
 
 ## Customize
 
-- Personal defaults: `~/.claude/do-design/preferences.md`
+- Personal defaults: `~/.do-design/preferences.md` (the old `~/.claude/do-design/preferences.md` is still read if the new one is absent)
 - Project rules, shared with your team: `.do-design/rules.md`
 
-Both use the format in [templates/preferences.md](plugins/do-design/skills/do-design/templates/preferences.md), or let `/do-design config` write them. Precedence: in-run answers > project rules > personal preferences > domain cards > built-in rules. Accessibility (WCAG 2.2 AA) is a floor that nothing overrides.
+Both use the format in [templates/preferences.md](skills/do-design/templates/preferences.md), or let `/do-design config` write them. Precedence: in-run answers > project rules > personal preferences > domain cards > built-in rules. Accessibility (WCAG 2.2 AA) is a floor that nothing overrides.
 
 To extend the knowledge, add a domain card to `domains/` (same template, ≤ 32 lines), a platform file to `platforms/` (with a **Prototype** line) or a pattern file to `patterns/`, and list it in that folder's `_index.md`. `scripts/check.mjs` fails if a file and its index disagree.
 
@@ -57,24 +65,28 @@ To extend the knowledge, add a domain card to `domains/` (same template, ≤ 32 
 
 ## Layout
 ```
-plugins/do-design/
-  agents/                 design-researcher, design-critic, a11y-auditor, screen-builder
-  skills/do-design/
-    SKILL.md              router
-    workflow/             phases 0–8 (setup → handoff)
-    modes/                review, system, iterate, config
-    questions/bank.md     32 MCQs in 8 rounds, keyed for state + preferences
-    rules/                core, anti-slop, accessibility, motion, content
-    platforms/            16 surfaces + index (web, mobile, desktop, email, cli, extensions, chat, watch, tv, car, voice, xr, kiosk, game, os)
-    domains/              32 domain rule cards + index
-    patterns/             realtime-data, dense-workspace, canvas-editor, multiplayer, charts + index
-    templates/            state, brief, DESIGN, audit, handoff, preferences, tokens.json, compare.html
-    templates/prototype/  tested static prototype shell (app.js, app.css, example screens incl. terminal transcript and live data)
-    scripts/              doctor, state, tokens, contrast, lint, shoot, smoke (Node, no deps)
-scripts/build.mjs         builds dist/do-design standalone skill (+ --install)
+.claude-plugin/           Claude Code plugin + marketplace (source "./")
+.codex-plugin/            Codex plugin;  .agents/plugins/marketplace.json: Codex marketplace
+.cursor-plugin/           Cursor plugin (logo in assets/)
+gemini-extension.json     Gemini CLI extension (+ GEMINI.md context)
+skills/do-design/
+  SKILL.md                router (Agent Skills standard)
+  open-design.json        Open Design plugin manifest
+  agents/                 design-researcher, design-critic, a11y-auditor, screen-builder (native subagents + prompts)
+  workflow/               phases 0–8 (setup → handoff)
+  modes/                  review, system, iterate, config
+  questions/bank.md       32 MCQs in 8 rounds, keyed for state + preferences
+  rules/                  core, anti-slop, accessibility, motion, content
+  platforms/              16 surfaces + index
+  domains/                32 domain rule cards + index
+  patterns/               realtime-data, dense-workspace, canvas-editor, multiplayer, charts + index
+  templates/              state, brief, DESIGN, audit, handoff, preferences, tokens.json, compare.html, prototype/
+  scripts/                doctor, state, tokens, contrast, lint, shoot, smoke (Node, no deps)
+scripts/sync.mjs          stamps name/version/description/agents from .claude-plugin/plugin.json into every manifest
+scripts/build.mjs         builds dist/do-design (+ --zip, --install --agent ...)
 scripts/check.mjs         regression suite: run before every release
 tests/fixtures/           known-bad screens the checks must catch
 ```
 
 ## Development
-Run `node scripts/check.mjs` before committing. It fails on any em dash or absolute local path in shipped files, proves every lint and screenshot check fires on the known-bad fixtures (and stays quiet on valid code), and runs the prototype template through lint, behaviour smoke tests and zoom/consistency screenshots. CI runs the same suite on every push.
+Run `node scripts/check.mjs` before committing. To release: bump `version` in `.claude-plugin/plugin.json`, run `node scripts/sync.mjs`, commit, then tag `vX.Y.Z`; the release workflow checks the tag, builds `do-design.zip` and publishes a GitHub release. It fails on any em dash or absolute local path in shipped files, proves every lint and screenshot check fires on the known-bad fixtures (and stays quiet on valid code), and runs the prototype template through lint, behaviour smoke tests and zoom/consistency screenshots. CI runs the same suite on every push.

@@ -1,6 +1,6 @@
 # Phase 0: Setup
 
-1. **Preferences.** Read `~/.claude/do-design/preferences.md` and `.do-design/rules.md` if they exist. Note the keys they set: those questions are pre-answered. `out:` sets the output dir (default `design/`).
+1. **Preferences.** Read `~/.do-design/preferences.md` (or, if absent, legacy `~/.claude/do-design/preferences.md`) and `.do-design/rules.md` if they exist. Note the keys they set: those questions are pre-answered. `out:` sets the output dir (default `design/`).
 2. **Existing run.** If `<out>/state.md` exists, ask with one MCQ: Resume from the last phase (Recommended) / Start fresh (move the old run to `<out>/_archive/<YYYY-MM-DD>/`) / Iterate on it (switch to `modes/iterate.md`).
 3. **Detect project** (Glob/Grep, no deep reads):
    - Stack: `package.json` deps (next, react, vue, nuxt, svelte, astro, solid, angular, electron, tauri, react-native, expo), `pubspec.yaml` (Flutter), `*.xcodeproj`/`Package.swift` (SwiftUI), `build.gradle*` (Compose).
@@ -18,6 +18,6 @@
    - No stack → `<out>/prototype/`, copied from `templates/prototype/`.
    - Native mobile without a web stack → HTML device-framed prototype (see `platforms/mobile.md`).
    - Any other surface (CLI/TUI, extensions, chat app, watch, TV, car, voice, XR, kiosk, game UI, OS surfaces) → the "Prototype" line of its `platforms/<p>.md`.
-6. **Tooling.** Run `node ${CLAUDE_SKILL_DIR}/scripts/doctor.mjs`. Record `shots: playwright | browser-tool | none`. Use `browser-tool` when you have a browser or screenshot MCP tool and Playwright is missing.
+6. **Tooling.** Run `node $S/doctor.mjs`. Record `shots: playwright | browser-tool | none`. Use `browser-tool` when you have a browser or screenshot MCP tool and Playwright is missing.
 7. **State.** Create `<out>/state.md` from `templates/state.md` (it contains the per-phase checklists). From now on edit it only with `node $S/state.mjs`. Fill in the brief, stack, target, tooling, preference keys and doc constraints.
 8. Tick phase 0 and run `state.mjs check 0`. Go to `workflow/1-interview.md`.

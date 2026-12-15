@@ -4,7 +4,7 @@
 If there is no brief in the arguments and the codebase doesn't make the product obvious, ask once in plain text: "What should I design? One or two sentences, plus any links, specs or screenshots." Wait for the answer.
 
 ## Depth
-If depth isn't in the arguments or preferences, ask it **in the same AskUserQuestion call as round 1** (depth + 3 round-1 questions). Never send a call that contains only the depth question.
+If depth isn't in the arguments or preferences, ask it **in the same Ask call as round 1 (see SKILL.md "Harness"; plain numbered list if there is no question tool)** (depth + 3 round-1 questions). Never send a call that contains only the depth question.
 - **Skip all**: I infer everything and list my assumptions.
 - **Quick**: about 8 questions (rounds 1–2).
 - **Standard**: about 16 questions (rounds 1–4). Mark it (Recommended) for a new product.
@@ -13,7 +13,7 @@ Until depth is known, round 1 is the same for every depth, so nothing is wasted.
 
 ## Asking
 - Use `questions/bank.md`. Quick = R1–R2, Standard = R1–R4, Deep = R1–R8. `avoid` (R1) and `refs` (R2) are asked at every depth, including Quick.
-- Send one AskUserQuestion call per round, with at most 4 questions per call.
+- Send one Ask call (or one numbered-list message) per round, with at most 4 questions per call.
 - **Drop** any question already answered by the brief, the codebase, preferences, project rules or an earlier answer. Merge in the next round's questions to keep calls full. Fewer calls is better.
 - **Never drop a visual-identity question because a project doc pre-answers it.** For every `visual` row in `## Doc constraints` (type, colour/palette, radius, density, theme toggle, copy style), ask the matching bank question with the doc value as option 1, labelled "Keep: per <file>", plus "Let the design decide (Recommended)" when the doc value is an anti-slop tell, and "Change it". Record the answer; if it departs from the doc, append a row to `## Doc deltas`.
 - Tailor the options to the brief and the domain card. Put the recommended option first, with "(Recommended)" and a one-line reason grounded in the domain.

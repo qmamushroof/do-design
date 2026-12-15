@@ -1,0 +1,45 @@
+{
+  "$schema": "https://open-design.ai/schemas/plugin.v1.json",
+  "specVersion": "1.0.0",
+  "name": "do-design",
+  "title": "do-design",
+  "version": "0.3.0",
+  "description": "Interview, research, design system, clickable responsive prototype, verified audit and developer handoff for any UI surface.",
+  "license": "Apache-2.0",
+  "tags": [
+    "create",
+    "prototype",
+    "design-system",
+    "accessibility"
+  ],
+  "compat": {
+    "agentSkills": [
+      {
+        "path": "./SKILL.md"
+      }
+    ]
+  },
+  "od": {
+    "kind": "skill",
+    "taskKind": "new-generation",
+    "mode": "prototype",
+    "scenario": "product",
+    "useCase": {
+      "query": "Design {{product}} end to end: brief, design system, prototype and audit."
+    },
+    "inputs": [
+      {
+        "name": "product",
+        "type": "string",
+        "required": true
+      }
+    ],
+    "capabilities": [
+      "prompt:inject",
+      "fs:read",
+      "fs:write",
+      "bash",
+      "network"
+    ]
+  }
+}

@@ -1,0 +1,26 @@
+name: release
+on:
+  push:
+    tags: ['v*']
+permissions:
+  contents: write
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Tag matches manifest version
+        run: |
+          v=$(node -p "require('./.claude-plugin/plugin.json').version")
+          test "v$v" = "$GITHUB_REF_NAME" || { echo "tag $GITHUB_REF_NAME != v$v"; exit 1; }
+      - name: Regression suite (no browser)
+        run: node scripts/check.mjs --no-browser
+      - name: Build skill zip (claude.ai / Claude Design upload)
+        run: node scripts/build.mjs --zip
+      - name: Publish GitHub release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release create "$GITHUB_REF_NAME" dist/do-design.zip --title "$GITHUB_REF_NAME" --generate-notes

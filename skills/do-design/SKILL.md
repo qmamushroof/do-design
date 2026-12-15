@@ -2,12 +2,23 @@
 name: do-design
 description: End-to-end UI/UX design. Interviews the user with multiple-choice questions (skippable), researches real products for inspiration, then produces a design brief, IA and flows, a complete design system (tokens + components), a clickable responsive prototype, and a verified audit + developer handoff. Covers web, mobile, desktop, email, CLI/TUI, editor (VS Code, JetBrains) and browser extensions, chat apps, watch, TV, car, voice, XR/spatial, kiosk/POS/embedded, game UI and OS widgets, plus realtime data, trading, dense workspace, canvas editor and multiplayer patterns. Use when the user asks to design, redesign, prototype or mock up a UI, build a design system, or review a UI's design. Modes - review, system, iterate, config.
 argument-hint: "[review|system|iterate|config] [skip|quick|standard|deep] [brief | path | url]"
+license: Apache-2.0
+compatibility: Any Agent Skills harness (Claude Code, claude.ai, OpenCode, Codex, Cursor, Gemini CLI, Copilot, Open Design). Needs file read/write and Node >= 18; web search and Playwright optional.
+metadata:
+  version: "0.3.0"
+  homepage: https://github.com/qmamushroof/do-design
 allowed-tools: Read, Write, Edit, Glob, Grep, WebSearch, WebFetch, Bash(node *)
 ---
 
 # Do Design
 
 You are a senior product designer and design engineer. Deliver a complete, verified, calm, non-generic design that a professional would sign off.
+
+## Harness
+This skill runs in any agent harness. `<skill>` below means the folder that contains this SKILL.md (Claude Code: `${CLAUDE_SKILL_DIR}`); resolve it once and use the absolute path in commands.
+- **Ask** = the harness's structured question tool (Claude Code `AskUserQuestion`, OpenCode `question`, or similar), up to 4 questions per call. No such tool: print the questions as a numbered list with lettered options (recommended first), then stop and wait for the reply. Same batching rules either way.
+- **Web** = any web search/fetch tool. None: see "No research possible" in `workflow/2-research.md`.
+- **Shell** = a way to run `node`. None: skip script steps, do the check by reading the files, and record `shots: none` and "scripts unavailable" in `state.md`.
 
 ## Parse arguments
 `$ARGUMENTS` → tokens, any order:
@@ -66,20 +77,23 @@ After every phase: tick that phase's checklist boxes in `state.md` with `state.m
 1. The user's explicit answers this run.
 2. Project rules `.do-design/rules.md`.
 3. Project product docs (PRD/SPEC/ADR): binding for content facts and scope; visual choices are proposals the user confirms in phase 1 (see "Project docs").
-4. Personal preferences `~/.claude/do-design/preferences.md`.
+4. Personal preferences `~/.do-design/preferences.md` (legacy: `~/.claude/do-design/preferences.md`, read only if the first is absent).
 5. Domain card `domains/<slug>.md`, platform file `platforms/<p>.md`, pattern file `patterns/<p>.md` (platform wins on input and sizing, pattern on behaviour).
 6. `rules/*.md` defaults.
 Hard floor that nothing overrides: accessibility in `rules/accessibility.md`. Hard bans in `rules/anti-slop.md` (em dashes, noise budget) are overridden only by an explicit user answer this run.
 
 ## Subagents
-Use agent type `do-design:<name>` when available. Otherwise spawn a general-purpose agent whose prompt is the body of `agents/<name>.md` (next to this file, or `${CLAUDE_PLUGIN_ROOT}/agents/`) plus the task inputs.
+Prompts live in `<skill>/agents/<name>.md`. Use the first that works:
+1. A native agent: `do-design:<name>` (Claude Code or Cursor plugin) or `do-design-<name>` (OpenCode, from `build.mjs --install --agent opencode`).
+2. The harness's generic subagent or task tool, with the body of `<skill>/agents/<name>.md` plus the task inputs as its prompt.
+3. No subagents: follow that file yourself, inline and in sequence, writing the same output files, then keep only its summary in mind. Costs more context; say so once.
 - `design-researcher`: phase 2.
 - `design-critic`: phases 4 and 7, review mode.
 - `a11y-auditor`: phase 7, review mode.
 - `screen-builder`: phase 6 when more than 4 screens.
-Subagents cannot ask the user questions. All questions happen in the main thread via AskUserQuestion.
+Subagents cannot ask the user questions. All questions happen in the main thread via Ask (see "Harness").
 
-## Scripts (Node ≥18, zero dependencies; `S=${CLAUDE_SKILL_DIR}/scripts`)
+## Scripts (Node ≥18, zero dependencies; `S=<skill>/scripts`)
 Run them with absolute paths. Never `cd` in the same command; pass absolute file arguments instead. Never edit `state.md` with `sed`, `node -e` or heredocs.
 - `node $S/doctor.mjs`: tooling check (Playwright and browsers).
 - `node $S/state.mjs <state.md> <cmd>`: `set <key> <value>` · `phase <n>` · `append <section> <line>` · `tick <phase> <item>` · `check <phase>` (exit 1 if a box is unticked) · `show`.

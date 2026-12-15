@@ -1,0 +1,40 @@
+{
+  "name": "do-design",
+  "version": "0.3.0",
+  "description": "End-to-end UI/UX design: MCQ interview, web research, brief + IA, design system, clickable prototype, verification and handoff. Web, mobile, desktop, email, CLI/TUI, extensions, chat apps, watch, TV, car, voice, XR, kiosk/POS, game UI and OS widgets; 32 domains incl. trading, SOC and creative tools; realtime, dense workspace, canvas and multiplayer patterns.",
+  "author": {
+    "name": "qmamushroof"
+  },
+  "homepage": "https://github.com/qmamushroof/do-design",
+  "repository": "https://github.com/qmamushroof/do-design",
+  "license": "Apache-2.0",
+  "keywords": [
+    "design",
+    "ui",
+    "ux",
+    "prototype",
+    "design-system",
+    "accessibility",
+    "agent-skills"
+  ],
+  "skills": "./skills/",
+  "interface": {
+    "displayName": "do-design",
+    "shortDescription": "Interview, research, design system, clickable prototype, audit and handoff.",
+    "longDescription": "End-to-end UI/UX design: MCQ interview, web research, brief + IA, design system, clickable prototype, verification and handoff. Web, mobile, desktop, email, CLI/TUI, extensions, chat apps, watch, TV, car, voice, XR, kiosk/POS, game UI and OS widgets; 32 domains incl. trading, SOC and creative tools; realtime, dense workspace, canvas and multiplayer patterns.",
+    "developerName": "qmamushroof",
+    "category": "Design",
+    "capabilities": [
+      "Design",
+      "Prototyping",
+      "Accessibility"
+    ],
+    "defaultPrompt": [
+      "Use $do-design to design a booking app for a vet clinic.",
+      "Use $do-design review on src/app/dashboard.",
+      "Use $do-design system to build a design system for this repo."
+    ],
+    "brandColor": "#2F5D50",
+    "screenshots": []
+  }
+}

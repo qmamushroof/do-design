@@ -1,10 +1,15 @@
 {
   "name": "do-design",
-  "owner": { "name": "do-design" },
+  "owner": {
+    "name": "qmamushroof"
+  },
+  "metadata": {
+    "description": "do-design: end-to-end UI/UX design skill with research, design system, prototype, audit and handoff subagents."
+  },
   "plugins": [
     {
       "name": "do-design",
-      "source": "./plugins/do-design",
+      "source": "./",
       "description": "End-to-end UI/UX design: MCQ interview, web research, brief + IA, design system, clickable prototype, verification and handoff. Web, mobile, desktop, email, CLI/TUI, extensions, chat apps, watch, TV, car, voice, XR, kiosk/POS, game UI and OS widgets; 32 domains incl. trading, SOC and creative tools; realtime, dense workspace, canvas and multiplayer patterns."
     }
   ]
