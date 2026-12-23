@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 // Static design lint for prototypes, UI code and generated design docs.
-// Usage: node lint.mjs <dir|file>... [--tokens tokens.json] [--allow-hex-in "meta[name=theme-color],#sample-,#img-"] [--json]
+// Usage: node lint.mjs <dir|file>... [--tokens tokens.json] [--allow-hex-in "meta[name=theme-color],#sample-,#img-"] [--rendered dir] [--json]
+//   --rendered <dir>  also lint the pages saved by shoot.mjs --dom: the only way to check markup that scripts write.
 // Severity: error (must fix) · warn (fix or justify) · info.
 // Markdown/JSON files get only the doc rules (em-dash, abs-path).
 // Generated from src/skill/scripts/lint.mts in the do-design repo. Do not edit the .mjs.
@@ -10,13 +11,14 @@ import { loadTokens, flatten, resolver } from './lib/tokens.mjs';
 import { COLOR_RE, parseColor, toOklch } from './lib/color.mjs';
 import { parseHtml, attr, hasAttr, classes, walk, countDescendants, ancestors } from './lib/html.mjs';
 const args = process.argv.slice(2);
-const VALUED = new Set(['--tokens', '--allow-hex-in']);
+const VALUED = new Set(['--tokens', '--allow-hex-in', '--rendered']);
 const opt = (name) => { const i = args.indexOf(name); return i >= 0 ? args[i + 1] ?? null : null; };
 const tokenPath = opt('--tokens');
+const renderedDir = opt('--rendered');
 const allowHex = (opt('--allow-hex-in') ?? 'meta[name=theme-color],#sample-,#img-').split(',').map((s) => s.trim()).filter(Boolean);
 const targets = args.filter((a, i) => !a.startsWith('--') && !VALUED.has(args[i - 1] ?? ''));
 if (!targets.length) {
-    console.error('Usage: node lint.mjs <dir|file>... [--tokens tokens.json] [--allow-hex-in list] [--json]');
+    console.error('Usage: node lint.mjs <dir|file>... [--tokens tokens.json] [--allow-hex-in list] [--rendered dir] [--json]');
     process.exit(2);
 }
 const CODE_EXT = new Set(['.html', '.htm', '.css', '.scss', '.js', '.mjs', '.jsx', '.ts', '.tsx', '.vue', '.svelte', '.astro', '.mjml']);
@@ -28,7 +30,8 @@ const tokenColorValues = new Map();
 const findings = [];
 const seen = new Set();
 const rel = (f) => relative(process.cwd(), f).replace(/\\/g, '/');
-const add = (file, line, sev, id, msg) => { const k = `${file}:${line}:${id}:${msg}`; if (seen.has(k))
+let suppress = null;
+const add = (file, line, sev, id, msg) => { const k = `${file}:${line}:${id}:${msg}`; if (seen.has(k) || suppress?.(id, msg))
     return; seen.add(k); findings.push({ file: rel(file), line, sev, id, msg }); };
 const lineOf = (src, idx) => src.slice(0, idx).split('\n').length;
 if (tokenPath) {
@@ -76,6 +79,10 @@ if (tokenPath) {
 }
 // ---- regex rules: [id, severity, regex, message, test?(match)]
 const CONVERGENT_FONTS = ['inter', 'roboto', 'open sans', 'lato', 'poppins', 'montserrat', 'space grotesk', 'arial', 'helvetica'];
+const SIDE_EDGE = 'accent edge on one side of a box: use a full quiet fill with an icon or a check mark, unless the user asked for it';
+/** A visible border of 2px or more. Hairline dividers between columns stay allowed. */
+const thickEdge = (v) => !/\b(?:transparent|none|hidden)\b/.test(v)
+    && (/\bthick\b|\bmedium\b/.test(v) || [...v.matchAll(/(?<![\w.-])(\d+(?:\.\d+)?)(px|r?em)\b/g)].some((x) => parseFloat(x[1] ?? '') * (x[2] === 'px' ? 1 : 16) >= 2));
 const rules = [
     ['transition-all', 'error', /transition(-property)?\s*:\s*all\b|\btransition-all\b/g, 'transition: all. Animate specific properties (transform, opacity)'],
     ['dead-link', 'error', /<(?!use\b)[a-z][\w-]*\b[^<>]*?\shref\s*=\s*(["'])#?\1(?!\s*\+)/gi, 'dead link href="#": link to a real screen or use <button>'],
@@ -92,6 +99,9 @@ const rules = [
     ['important', 'info', /!important/g, '!important: prefer specificity fixes'],
     ['tiny-text', 'warn', /font-size\s*:\s*(\d+(?:\.\d+)?)px/g, 'font-size below 12px', (m) => parseFloat(m[1] ?? '') < 12],
     ['fixed-text-height', 'info', /(?<![-\w])height\s*:\s*\d+(?:\.\d+)?px\s*;[^}]*\b(?:font|line-height)/g, 'fixed px height on a text box: use min-height so text zoom does not clip'],
+    ['side-edge', 'warn', /(?<![-\w])border-(?:left|right|inline-start|inline-end)(?:-width)?\s*:\s*([^;}{"]+)/g, SIDE_EDGE, (m) => thickEdge(m[1] ?? '')],
+    ['side-edge', 'warn', /box-shadow\s*:[^;}{]*\binset\s+-?(\d+(?:\.\d+)?)px\s+0(?:px)?\s+0(?:px)?\s/g, SIDE_EDGE, (m) => parseFloat(m[1] ?? '') >= 2],
+    ['side-edge', 'warn', /(?<![-\w])border-[lrse]-(?:[2-9]|\[\d+px\])(?![-\w])/g, SIDE_EDGE],
     ['emoji-icon', 'warn', /<(button|a|li|h[1-6]|span|div)[^>]*>\s*[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}]/gu, 'emoji used as icon: use the icon set'],
 ];
 // Doc rules: run on every file type.
@@ -124,103 +134,151 @@ const walkFs = (p) => {
 };
 for (const t of targets)
     walkFs(t);
+// ---- pages written by scripts: the source is an empty shell, so its markup cannot be judged from the file.
+const SHELL_SKIP = new Set(['script', 'style', 'noscript', 'template', 'link', 'meta']);
+function isShell(src) {
+    if (!/<body\b/i.test(src) || !/<script\b/i.test(src))
+        return false;
+    const body = src.slice(src.search(/<body\b/i));
+    const text = body.replace(/<!--[\s\S]*?-->/g, '').replace(/<(script|style|noscript|template)\b[\s\S]*?<\/\1>/gi, '').replace(/<[^>]+>/g, '').trim();
+    const count = [...walk(parseHtml(body))].filter((el) => !SHELL_SKIP.has(el.tag) && ![...ancestors(el)].some((a) => SHELL_SKIP.has(a.tag))).length;
+    return count < 15 && text.length < 80;
+}
+const rendered = new Set();
+if (renderedDir)
+    for (const f of readdirSync(renderedDir))
+        if (/\.html?$/.test(f))
+            rendered.add(join(renderedDir, f));
+/** "home.empty.html" was rendered from "home.html". */
+const pageName = (f) => basename(f).replace(/\.html?$/, '').split('.')[0] ?? '';
+const renderedNames = new Set([...rendered].map(pageName));
+const shells = [];
+/** Findings per page name, so a problem visible in the source is not reported again from the rendered copy. */
+const known = new Map();
+for (const f of rendered)
+    if (!files.includes(f))
+        files.push(f);
 const TAG_CLASS = /^(?:chip|badge|pill|tag|label-pill)s?$|(?:^|[-_])(?:chip|badge|pill|tag)$/i;
 const OUTLINE_CLASS = /(?:^|[-_])(?:outline|outlined|secondary|bordered)$/i;
 const FILLED_CLASS = /(?:^|[-_])(?:primary|filled|solid|cta)$/i;
 const isButton = (el) => el.tag === 'button' || classes(el).some((c) => /^(btn|button)$|^(btn|button)[-_]/.test(c)) || attr(el, 'role') === 'button';
 const PILL_OK = /avatar|dot|switch|toggle|count|indicator|spinner|radio|thumb|knob|progress|step|::?(before|after|marker)/i;
+/** Rules about markup and copy: the ones worth repeating on a rendered page (styles are linted in source). */
+const MARKUP_RULES = new Set(['dead-link', 'lorem', 'fake-names', 'zoom-block', 'img-alt', 'slop-copy', 'generic-cta', 'emoji-icon']);
 for (const file of files) {
     const src = readFileSync(file, 'utf8');
     const ext = extname(file);
+    const isRendered = rendered.has(file);
+    suppress = null;
+    if (isRendered) {
+        const left = new Map(known);
+        suppress = (id, msg) => { const k = `${pageName(file)}|${id}|${msg}`; const n = left.get(k) ?? 0; if (n > 0)
+            left.set(k, n - 1); return n > 0; };
+    }
     if (DOC_EXT.has(ext)) {
         docRules(file, src, { stripComments: false });
+        if (basename(file) === 'DESIGN.md') {
+            if (src.length > 16000)
+                add(file, 1, 'warn', 'design-size', `DESIGN.md is ${Math.round(src.length / 1000)} KB: keep current rules only (under 16 KB), move history to the changelog in state.md`);
+            src.split('\n').forEach((l, i) => { if (l.startsWith('|') && l.split('|').some((c) => c.trim().length > 400))
+                add(file, i + 1, 'warn', 'design-size', 'table cell over 400 characters: split it into rules, move history to the changelog'); });
+        }
         continue;
     }
     docRules(file, src, { stripComments: true });
+    if (!isRendered && /\.html?$/.test(file) && isShell(src)) {
+        shells.push(file);
+        if (!renderedNames.has(pageName(file)))
+            add(file, 1, 'warn', 'markup-unchecked', 'scripts write this page, so its markup was NOT checked: run shoot.mjs --dom <dir>, then lint.mjs --rendered <dir>');
+    }
     const isTokens = /tokens(\.[\w-]+)?\.css$/.test(file);
     const isHtml = /\.(html?|vue|svelte|astro|jsx|tsx)$/.test(file);
     const isChart = /chart|graph|viz|plot/i.test(basename(file));
     for (const [id, sev, re, msg, test] of rules) {
+        if (isRendered && !MARKUP_RULES.has(id))
+            continue;
         for (const m of src.matchAll(re))
             if (!test || test(m))
                 add(file, lineOf(src, m.index), sev, id, msg);
     }
-    // Noise: pattern fills outside data viz.
-    if (!isChart)
-        for (const m of src.matchAll(/repeating-(?:linear|radial|conic)-gradient/g))
-            add(file, lineOf(src, m.index), 'warn', 'noise', 'pattern fill (hatching/stripes) outside data visualisation: remove');
-    // Pills: 999px radius outside avatars, dots, switches.
-    for (const m of src.matchAll(/border-radius\s*:\s*(?:9{3,}px|\d{3,}rem|100vmax|var\(--radius-(?:full|pill)\))/g)) {
-        const open = src.lastIndexOf('{', m.index);
-        const prevClose = src.lastIndexOf('}', open);
-        const selector = src.slice(prevClose + 1, open).trim().split('\n').pop() ?? '';
-        if (!PILL_OK.test(selector))
-            add(file, lineOf(src, m.index), 'warn', 'pill', `pill radius on "${selector.slice(0, 50)}": use 3–6px; pills only for avatars, dots, switches`);
-    }
-    // Off-token colors (outside token files, inline SVG and allowed regions).
-    if (!isTokens) {
-        const blank = (s) => s.replace(/[^\n]/g, ' ');
-        let styleLike = src.replace(/<svg[\s\S]*?<\/svg>/gi, blank);
-        for (const a of allowHex) {
-            if (a.startsWith('#')) {
-                const p = a.slice(1).replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-                styleLike = styleLike.replace(new RegExp(`<(symbol|defs|g|svg)\\b[^>]*\\bid=["']${p}[\\s\\S]*?<\\/\\1>`, 'gi'), blank);
+    if (!isRendered) {
+        // Noise: pattern fills outside data viz.
+        if (!isChart)
+            for (const m of src.matchAll(/repeating-(?:linear|radial|conic)-gradient/g))
+                add(file, lineOf(src, m.index), 'warn', 'noise', 'pattern fill (hatching/stripes) outside data visualisation: remove');
+        // Pills: 999px radius outside avatars, dots, switches.
+        for (const m of src.matchAll(/border-radius\s*:\s*(?:9{3,}px|\d{3,}rem|100vmax|var\(--radius-(?:full|pill)\))/g)) {
+            const open = src.lastIndexOf('{', m.index);
+            const prevClose = src.lastIndexOf('}', open);
+            const selector = src.slice(prevClose + 1, open).trim().split('\n').pop() ?? '';
+            if (!PILL_OK.test(selector))
+                add(file, lineOf(src, m.index), 'warn', 'pill', `pill radius on "${selector.slice(0, 50)}": use 3–6px; pills only for avatars, dots, switches`);
+        }
+        // Off-token colors (outside token files, inline SVG and allowed regions).
+        if (!isTokens) {
+            const blank = (s) => s.replace(/[^\n]/g, ' ');
+            let styleLike = src.replace(/<svg[\s\S]*?<\/svg>/gi, blank);
+            for (const a of allowHex) {
+                if (a.startsWith('#')) {
+                    const p = a.slice(1).replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+                    styleLike = styleLike.replace(new RegExp(`<(symbol|defs|g|svg)\\b[^>]*\\bid=["']${p}[\\s\\S]*?<\\/\\1>`, 'gi'), blank);
+                }
+                else {
+                    const m = a.match(/^([a-z][\w-]*)\[([\w-]+)=["']?([^"'\]]+)["']?\]$/i);
+                    if (m)
+                        styleLike = styleLike.replace(new RegExp(`<${m[1]}\\b[^>]*\\b${m[2]}=["']?${m[3]}["']?[^>]*>`, 'gi'), blank);
+                }
             }
-            else {
-                const m = a.match(/^([a-z][\w-]*)\[([\w-]+)=["']?([^"'\]]+)["']?\]$/i);
-                if (m)
-                    styleLike = styleLike.replace(new RegExp(`<${m[1]}\\b[^>]*\\b${m[2]}=["']?${m[3]}["']?[^>]*>`, 'gi'), blank);
+            for (const m of styleLike.matchAll(COLOR_RE)) {
+                const v = m[0].toLowerCase();
+                const pre = styleLike.slice(Math.max(0, m.index - 40), m.index);
+                if (/--[\w-]+\s*:\s*$/.test(pre))
+                    continue; // defining a custom property
+                if (/^#[0-9a-f]{3,8}$/.test(v) && /(&#|\burl\(|href=|id=|#[\w-]*$)/.test(pre.slice(-6)))
+                    continue;
+                if (!/^#|\(/.test(v))
+                    continue;
+                const tok = tokenColorValues.get(v);
+                add(file, lineOf(src, m.index), 'warn', 'off-token-color', tok ? `raw ${m[0]}: use var(${tok})` : `raw color ${m[0]}: use a semantic token`);
             }
         }
-        for (const m of styleLike.matchAll(COLOR_RE)) {
-            const v = m[0].toLowerCase();
-            const pre = styleLike.slice(Math.max(0, m.index - 40), m.index);
-            if (/--[\w-]+\s*:\s*$/.test(pre))
-                continue; // defining a custom property
-            if (/^#[0-9a-f]{3,8}$/.test(v) && /(&#|\burl\(|href=|id=|#[\w-]*$)/.test(pre.slice(-6)))
+        // Off-scale spacing.
+        if (spacing && !isTokens) {
+            for (const m of src.matchAll(/\b(margin|padding|gap|row-gap|column-gap|inset|top|left|right|bottom)(-[a-z-]+)?\s*:\s*([^;}{]+)/g)) {
+                const scale = spacing;
+                const bad = [...(m[3] ?? '').matchAll(/(-?\d+(?:\.\d+)?)px/g)].map((x) => Math.abs(parseFloat(x[1] ?? ''))).filter((n) => !scale.has(n));
+                if (bad.length)
+                    add(file, lineOf(src, m.index), 'warn', 'off-scale-space', `${m[1]}${m[2] ?? ''}: ${bad.join('px, ')}px not on spacing scale`);
+            }
+        }
+        // Fonts.
+        for (const m of src.matchAll(/font-family\s*:\s*([^;}{]+)/g)) {
+            const first = (m[1] ?? '').split(',')[0]?.trim().replace(/["']/g, '').toLowerCase() ?? '';
+            if (first.startsWith('var('))
                 continue;
-            if (!/^#|\(/.test(v))
-                continue;
-            const tok = tokenColorValues.get(v);
-            add(file, lineOf(src, m.index), 'warn', 'off-token-color', tok ? `raw ${m[0]}: use var(${tok})` : `raw color ${m[0]}: use a semantic token`);
+            if (CONVERGENT_FONTS.includes(first) && !tokenFonts.includes(first))
+                add(file, lineOf(src, m.index), 'warn', 'convergent-font', `"${first}" is a default AI-look font: justify in brief or choose by voice`);
+            else if (tokenFonts.length && !tokenFonts.includes(first) && !['inherit', 'monospace', 'serif', 'sans-serif', 'system-ui', 'ui-monospace'].includes(first))
+                add(file, lineOf(src, m.index), 'warn', 'off-token-font', `font "${first}" not in tokens: use var(--font-*)`);
         }
-    }
-    // Off-scale spacing.
-    if (spacing && !isTokens) {
-        for (const m of src.matchAll(/\b(margin|padding|gap|row-gap|column-gap|inset|top|left|right|bottom)(-[a-z-]+)?\s*:\s*([^;}{]+)/g)) {
-            const scale = spacing;
-            const bad = [...(m[3] ?? '').matchAll(/(-?\d+(?:\.\d+)?)px/g)].map((x) => Math.abs(parseFloat(x[1] ?? ''))).filter((n) => !scale.has(n));
-            if (bad.length)
-                add(file, lineOf(src, m.index), 'warn', 'off-scale-space', `${m[1]}${m[2] ?? ''}: ${bad.join('px, ')}px not on spacing scale`);
+        // Font weights must be shipped (weight.* in tokens).
+        if (tokenWeights && !isTokens) {
+            const KW = { normal: 400, bold: 700 };
+            for (const m of src.matchAll(/font-weight\s*:\s*(\d{3}|normal|bold)\b|(?<![-\w])font\s*:\s*(?:italic\s+|normal\s+)?(\d{3}|bold)\s/g)) {
+                const raw = m[1] ?? m[2] ?? '';
+                const w = KW[raw] ?? Number(raw);
+                if (!tokenWeights.has(w))
+                    add(file, lineOf(src, m.index), 'warn', 'font-weight-shipped', `font-weight ${w} is not shipped (weight tokens: ${[...tokenWeights].join(', ')}); the browser will fake it`);
+            }
         }
-    }
-    // Fonts.
-    for (const m of src.matchAll(/font-family\s*:\s*([^;}{]+)/g)) {
-        const first = (m[1] ?? '').split(',')[0]?.trim().replace(/["']/g, '').toLowerCase() ?? '';
-        if (first.startsWith('var('))
-            continue;
-        if (CONVERGENT_FONTS.includes(first) && !tokenFonts.includes(first))
-            add(file, lineOf(src, m.index), 'warn', 'convergent-font', `"${first}" is a default AI-look font: justify in brief or choose by voice`);
-        else if (tokenFonts.length && !tokenFonts.includes(first) && !['inherit', 'monospace', 'serif', 'sans-serif', 'system-ui', 'ui-monospace'].includes(first))
-            add(file, lineOf(src, m.index), 'warn', 'off-token-font', `font "${first}" not in tokens: use var(--font-*)`);
-    }
-    // Font weights must be shipped (weight.* in tokens).
-    if (tokenWeights && !isTokens) {
-        const KW = { normal: 400, bold: 700 };
-        for (const m of src.matchAll(/font-weight\s*:\s*(\d{3}|normal|bold)\b|(?<![-\w])font\s*:\s*(?:italic\s+|normal\s+)?(\d{3}|bold)\s/g)) {
-            const raw = m[1] ?? m[2] ?? '';
-            const w = KW[raw] ?? Number(raw);
-            if (!tokenWeights.has(w))
-                add(file, lineOf(src, m.index), 'warn', 'font-weight-shipped', `font-weight ${w} is not shipped (weight tokens: ${[...tokenWeights].join(', ')}); the browser will fake it`);
+        // Focus removal without replacement.
+        if (/outline\s*:\s*(none|0)\b/.test(src) && !/:focus-visible/.test(src)) {
+            const idx = src.search(/outline\s*:\s*(none|0)\b/);
+            add(file, lineOf(src, idx), 'error', 'focus-removed', 'outline removed without :focus-visible replacement');
         }
-    }
-    // Focus removal without replacement.
-    if (/outline\s*:\s*(none|0)\b/.test(src) && !/:focus-visible/.test(src)) {
-        const idx = src.search(/outline\s*:\s*(none|0)\b/);
-        add(file, lineOf(src, idx), 'error', 'focus-removed', 'outline removed without :focus-visible replacement');
     }
     // Document-level HTML checks.
-    if (/\.html?$/.test(file) && /<html/i.test(src)) {
+    if (/\.html?$/.test(file) && /<html/i.test(src) && (isRendered || !(shells.includes(file) && renderedNames.has(pageName(file))))) {
         if (!/<html[^>]*\blang=/i.test(src))
             add(file, 1, 'error', 'html-lang', '<html> missing lang');
         if (!/<title>[^<]+<\/title>/i.test(src))
@@ -257,8 +315,8 @@ for (const file of files) {
             }
             // Icon-only buttons need a name.
             if (el.tag === 'button' && !hasAttr(el, 'aria-label') && !hasAttr(el, 'aria-labelledby')) {
-                const close = src.indexOf('</button>', el.end);
-                const body = close > 0 ? src.slice(el.end, close) : '';
+                const close = src.indexOf('</button>', el.openEnd);
+                const body = close > 0 ? src.slice(el.openEnd, close) : '';
                 const text = body.replace(/<[^>]+>/g, '').replace(/&nbsp;/g, '').trim();
                 if (!text && /<(svg|iconify-icon|i|img|use)\b/i.test(body) && !/<img[^>]*alt=["'][^"']+/.test(body) && !/class=["'][^"']*\b(sr-only|visually-hidden)\b/.test(body))
                     add(file, at(el), 'error', 'icon-button-name', 'icon-only button without aria-label');
@@ -284,7 +342,9 @@ for (const file of files) {
             // Noise budget: siblings in one container.
             const kids = el.children.filter((c) => !['script', 'style', 'template'].includes(c.tag));
             if (kids.length > 1) {
-                const tagsN = kids.filter((c) => classes(c).some((x) => TAG_CLASS.test(x))).length;
+                // Filter chips are controls in a labelled group, not tags.
+                const controls = attr(el, 'role') === 'group' || hasAttr(el, 'data-filter') || hasAttr(el, 'data-filter-chips');
+                const tagsN = controls ? 0 : kids.filter((c) => classes(c).some((x) => TAG_CLASS.test(x))).length;
                 if (tagsN > 2)
                     add(file, at(el), tagsN > 4 ? 'error' : 'warn', 'noise', `${tagsN} tags/chips in one row: max 2, move the rest into a plain-text meta line`);
                 const btns = kids.filter(isButton);
@@ -297,7 +357,14 @@ for (const file of files) {
             }
         }
     }
+    if (!isRendered && /\.html?$/.test(file))
+        for (const f of findings)
+            if (f.file === rel(file)) {
+                const k = `${pageName(file)}|${f.id}|${f.msg}`;
+                known.set(k, (known.get(k) ?? 0) + 1);
+            }
 }
+suppress = null;
 // ---- output
 const order = { error: 0, warn: 1, info: 2 };
 findings.sort((a, b) => order[a.sev] - order[b.sev] || a.file.localeCompare(b.file) || a.line - b.line);
@@ -312,5 +379,7 @@ else {
     if (findings.length > MAX)
         console.log(`… ${findings.length - MAX} more (use --json)`);
     console.log(`lint: ${files.length} files · ${count('error')} errors · ${count('warn')} warnings · ${count('info')} info`);
+    if (shells.length)
+        console.log(`lint: ${shells.length} page(s) are written by scripts; ${shells.filter((f) => renderedNames.has(pageName(f))).length} checked as rendered`);
 }
 process.exit(count('error') ? 1 : 0);

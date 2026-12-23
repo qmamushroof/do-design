@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Projects · Example single-column screen</title>
+<title>Projects · Example browse screen</title>
 <!-- Paste tokens.meta.html here (theme-color metas). -->
 <link rel="stylesheet" href="tokens.css">
 <link rel="stylesheet" href="app.css">
@@ -19,7 +19,9 @@
   </nav>
 </header>
 
-<main id="main" class="page">
+<!-- What makes this page finished, not only tidy (rules/anti-slop.md "Completeness floor"): a focal point with a real
+     artifact, objects shown as cards, two pages of records, totals that match the data. Job: browse. -->
+<main id="main" class="page" data-page-type="browse">
   <ol class="breadcrumbs" aria-label="Breadcrumb">
     <li><a href="index.html">Workspace</a></li>
     <li><span aria-current="page">Projects</span></li>
@@ -27,7 +29,7 @@
   <div class="page-head">
     <div class="title">
       <h1>Projects</h1>
-      <p class="meta">4 projects · last run 14 min ago</p>
+      <p class="meta" data-state="default edge">14 projects · last run 14 min ago</p>
     </div>
     <div class="actions">
       <button class="btn btn-ghost" type="button" data-copy="https://example.test/invite/7Q2K" data-copied="Invite link copied">Copy invite link</button>
@@ -42,20 +44,140 @@
     </div>
   </div>
 
-  <div role="group" aria-label="Show" data-filter="status" class="filters">
-    <button type="button" aria-pressed="true" value="all">All</button>
-    <button type="button" aria-pressed="false" value="failing">Failing</button>
-    <button type="button" aria-pressed="false" value="passing">Passing</button>
-  </div>
+  <section class="feature" data-state="default edge" aria-labelledby="feature-h">
+    <div class="stack">
+      <h2 id="feature-h">The order button is cut off on phones</h2>
+      <p>Run 7 of Checkout redesign found it at 375 px. The label wraps, and a fixed height hides the second line.</p>
+      <div class="row"><a class="btn btn-outline" href="example-tool.html">Review the change</a></div>
+    </div>
+    <figure class="media" data-media style="--ratio: 5 / 2">
+      <svg viewBox="0 0 500 200" role="img" aria-label="Before and after: the order button shows its full label, then only half of it">
+        <g fill="var(--surface)" stroke="var(--border-strong)"><rect x="70" y="16" width="150" height="230" rx="10"/><rect x="280" y="16" width="150" height="230" rx="10"/></g>
+        <g fill="var(--skeleton)"><rect x="86" y="36" width="84" height="10" rx="3"/><rect x="86" y="56" width="118" height="7" rx="3"/><rect x="86" y="70" width="98" height="7" rx="3"/><rect x="296" y="36" width="84" height="10" rx="3"/><rect x="296" y="56" width="118" height="7" rx="3"/><rect x="296" y="70" width="98" height="7" rx="3"/></g>
+        <g fill="var(--accent)"><rect x="86" y="96" width="118" height="46" rx="6"/><rect x="296" y="96" width="118" height="26" rx="6"/></g>
+        <g fill="var(--accent-fg)" font-size="13" text-anchor="middle"><text x="145" y="116">Place order</text><text x="145" y="133">and pay</text><text x="355" y="114">Place order</text></g>
+        <rect x="288" y="88" width="134" height="42" rx="8" fill="none" stroke="var(--danger)" stroke-width="2" stroke-dasharray="5 4"/>
+        <g fill="var(--text-muted)" font-size="12" text-anchor="middle"><text x="145" y="172">Baseline</text><text x="355" y="172">Run 7</text></g>
+      </svg>
+    </figure>
+  </section>
 
   <section class="section" data-state="default edge" aria-labelledby="list-h">
-    <h2 id="list-h" class="sr-only">Project list</h2>
-    <ul class="list">
-      <li><a href="example-tool.html">Checkout redesign, March release</a><span class="status status-danger">3 failing</span></li>
-      <li><a href="example-tool.html">Marketing site</a><span class="status status-success">Passing</span></li>
-      <li><a href="example-tool.html">Internal admin for the Nairobi warehouse team, inventory and returns</a><span class="status status-warning">1 to review</span></li>
-      <li><a href="example-tool.html">Docs</a><span class="status status-neutral">Not run yet</span></li>
+    <h2 id="list-h">All projects</h2>
+    <div class="filter-panel" data-filter-panel data-filter-target="#projects" data-page-size="12">
+      <div class="row">
+        <div role="group" aria-label="Quick filters by result" data-filter="status" data-multi class="filters">
+          <button type="button" aria-pressed="false" value="failing">Failing</button>
+          <button type="button" aria-pressed="false" value="review">To review</button>
+          <button type="button" aria-pressed="false" value="passing">Passing</button>
+        </div>
+        <button class="btn btn-outline" type="button" data-open-dialog="filter-dialog">All filters</button>
+      </div>
+      <div class="row">
+        <div class="filter-chips" data-filter-chips role="group" aria-label="Active filters" hidden></div>
+        <button class="btn btn-ghost" type="button" data-filter-clear hidden>Clear all</button>
+      </div>
+      <dialog id="filter-dialog" data-filter-dialog aria-labelledby="filter-h">
+        <h2 id="filter-h">Filter projects</h2>
+        <div class="columns">
+        <fieldset class="facet">
+          <legend>Result</legend>
+          <label class="choice"><input type="checkbox" name="status" value="failing"> <span data-filter-label>Failing</span> <span data-filter-count>0</span></label>
+          <label class="choice"><input type="checkbox" name="status" value="review"> <span data-filter-label>To review</span> <span data-filter-count>0</span></label>
+          <label class="choice"><input type="checkbox" name="status" value="passing"> <span data-filter-label>Passing</span> <span data-filter-count>0</span></label>
+          <label class="choice"><input type="checkbox" name="status" value="none"> <span data-filter-label>Not run yet</span> <span data-filter-count>0</span></label>
+        </fieldset>
+        <fieldset class="facet">
+          <legend>Surface</legend>
+          <label class="choice"><input type="checkbox" name="surface" value="web"> <span data-filter-label>Web</span> <span data-filter-count>0</span></label>
+          <label class="choice"><input type="checkbox" name="surface" value="mobile"> <span data-filter-label>Mobile app</span> <span data-filter-count>0</span></label>
+          <label class="choice"><input type="checkbox" name="surface" value="email"> <span data-filter-label>Email</span> <span data-filter-count>0</span></label>
+        </fieldset>
+        </div>
+        <div class="actions">
+          <button class="btn btn-ghost" type="button" data-filter-clear hidden>Clear all</button>
+          <button class="btn btn-primary" type="button" data-close-dialog>Show <span data-filter-total>14</span> projects</button>
+        </div>
+      </dialog>
+    </div>
+    <ul class="card-grid" id="projects">
+      <li class="card" data-filter-item data-status="failing" data-surface="web">
+        <h3><a href="example-tool.html">Checkout redesign, March release</a></h3>
+        <p class="meta">48 screens · Priya Nair · 14 min ago</p>
+        <p><span class="status status-danger">3 failing</span></p>
+      </li>
+      <li class="card" data-filter-item data-status="passing" data-surface="web">
+        <h3><a href="example-tool.html">Marketing site</a></h3>
+        <p class="meta">22 screens · Tomás Oliveira · 1 h ago</p>
+        <p><span class="status status-success">Passing</span></p>
+      </li>
+      <li class="card" data-filter-item data-status="review" data-surface="web">
+        <h3><a href="example-tool.html">Internal admin for the Nairobi warehouse team, inventory and returns</a></h3>
+        <p class="meta">61 screens · Wanjiru Kamau · yesterday 16:42</p>
+        <p><span class="status status-warning">1 to review</span></p>
+      </li>
+      <li class="card" data-filter-item data-status="failing" data-surface="mobile">
+        <h3><a href="example-tool.html">Rider app</a></h3>
+        <p class="meta">37 screens · Ingrid Solberg · yesterday 11:05</p>
+        <p><span class="status status-danger">1 failing</span></p>
+      </li>
+      <li class="card" data-filter-item data-status="passing" data-surface="web">
+        <h3><a href="example-tool.html">Help centre</a></h3>
+        <p class="meta">19 screens · Priya Nair · 2 days ago</p>
+        <p><span class="status status-success">Passing</span></p>
+      </li>
+      <li class="card" data-filter-item data-status="none" data-surface="web">
+        <h3><a href="example-tool.html">Docs</a></h3>
+        <p class="meta">8 screens · No owner · never</p>
+        <p><span class="status status-neutral">Not run yet</span></p>
+      </li>
+      <li class="card" data-filter-item data-status="passing" data-surface="email">
+        <h3><a href="example-tool.html">Onboarding emails</a></h3>
+        <p class="meta">11 messages · Yuki Tanaka · 3 days ago</p>
+        <p><span class="status status-success">Passing</span></p>
+      </li>
+      <li class="card" data-filter-item data-status="review" data-surface="web mobile">
+        <h3><a href="example-tool.html">Store locator</a></h3>
+        <p class="meta">14 screens · Tomás Oliveira · 4 days ago</p>
+        <p><span class="status status-warning">2 to review</span></p>
+      </li>
+      <li class="card" data-filter-item data-status="passing" data-surface="email">
+        <h3><a href="example-tool.html">Invoice emails</a></h3>
+        <p class="meta">6 messages · Yuki Tanaka · 5 days ago</p>
+        <p><span class="status status-success">Passing</span></p>
+      </li>
+      <li class="card" data-filter-item data-status="passing" data-surface="mobile">
+        <h3><a href="example-tool.html">Driver app</a></h3>
+        <p class="meta">29 screens · Ingrid Solberg · 6 days ago</p>
+        <p><span class="status status-success">Passing</span></p>
+      </li>
+      <li class="card" data-filter-item data-status="failing" data-surface="web">
+        <h3><a href="example-tool.html">Partner portal</a></h3>
+        <p class="meta">33 screens · Wanjiru Kamau · 9 Dec</p>
+        <p><span class="status status-danger">2 failing</span></p>
+      </li>
+      <li class="card" data-filter-item data-status="none" data-surface="web">
+        <h3><a href="example-tool.html">Returns kiosk</a></h3>
+        <p class="meta">5 screens · Omar Haddad · never</p>
+        <p><span class="status status-neutral">Not run yet</span></p>
+      </li>
+      <li class="card" data-filter-item data-status="passing" data-surface="web mobile">
+        <h3><a href="example-tool.html">Loyalty programme</a></h3>
+        <p class="meta">17 screens · Omar Haddad · 4 Dec</p>
+        <p><span class="status status-success">Passing</span></p>
+      </li>
+      <li class="card" data-filter-item data-status="passing" data-surface="web">
+        <h3><a href="example-tool.html">Status page</a></h3>
+        <p class="meta">3 screens · Priya Nair · 28 Nov</p>
+        <p><span class="status status-success">Passing</span></p>
+      </li>
     </ul>
+    <div class="empty" data-filter-empty="#projects" hidden>
+      <h3>No project matches these filters</h3>
+      <p>Remove one filter, or clear them all to see every project.</p>
+      <button class="btn btn-outline" type="button" data-filter-clear>Clear filters</button>
+    </div>
+    <div><button class="btn btn-outline" type="button" data-show-more="#projects">Show more projects</button></div>
   </section>
 
   <section class="section" data-state="edge" aria-label="Edge case">
@@ -85,8 +207,8 @@
     </div>
   </section>
 
-  <section class="section" aria-labelledby="start-h">
-    <h2 id="start-h">Getting started</h2>
+  <section class="section" data-state="empty" aria-labelledby="start-h">
+    <h2 id="start-h">How a project works</h2>
     <ol class="steps">
       <li><div><strong>Capture a baseline.</strong> <span class="meta">Run the checker once on the current release.</span></div></li>
       <li><div><strong>Change something.</strong> <span class="meta">Edit a screen in your branch.</span></div></li>
@@ -94,8 +216,9 @@
     </ol>
   </section>
 
-  <section class="section" aria-labelledby="publish-h">
-    <h2 id="publish-h">Publish report</h2>
+  <section class="section" data-state="default edge" aria-labelledby="publish-h">
+    <h2 id="publish-h">Release report</h2>
+    <p>One page for the team: what changed since the last release, and who accepted it.</p>
     <div><button class="btn btn-outline" type="button" id="publish">Publish report</button></div>
   </section>
 </main>
@@ -132,7 +255,7 @@
 
 <script>
   document.addEventListener('dd:ready', () => {
-    DD.disable(document.getElementById('publish'), 'Publishing needs at least one passing run.');
+    DD.disable(document.getElementById('publish'), 'Publishing waits until no project is failing.');
     document.getElementById('new-dialog').addEventListener('dd:submit', (e) => e.currentTarget.close());
     document.getElementById('archive-confirm').addEventListener('click', () => DD.toast('2 projects archived'));
   });

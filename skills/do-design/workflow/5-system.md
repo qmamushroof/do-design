@@ -18,12 +18,12 @@ The single source of truth is `<out>/tokens.json` (DTCG-style; format in `templa
 4. Host-themed surfaces: a CLI maps semantic colour tokens to ANSI roles (record the mapping in `DESIGN.md`); an editor extension aliases them to host variables (`--vscode-*`) with the generated values as fallbacks; a chat app uses the host's styling and needs only content tokens (voice, structure). Contrast still runs on the fallbacks.
 
 ## 3. Components
-- Inventory = the union of the "Key components" column in `brief.md`, plus the required shell components: `.page`, `.page-wide`, `.page-head` (title left; actions right, ordered ghost, ghost, ⋯, primary), numbered list, empty state, notice, section heading, status (icon + word). Don't build a generic kit.
+- Inventory = the union of the "Key components" column in `brief.md`, plus the required shell components: `.page`, `.page-wide`, `.page-head` (title left; actions right, ordered ghost, ghost, ⋯, primary), numbered list, empty state, notice, section heading, status (icon + word), card, feature (text beside an artifact), media and cover (`rules/imagery.md`), filter panel when a list has filters. Don't build a generic kit.
 - Each component specifies: anatomy, variants (explicit; no boolean-prop soup), sizes, and states: default, hover, focus-visible, active, disabled (with reason), loading, invalid, selected (as applicable). Also its tokens and a11y role/keyboard (patterns from `rules/accessibility.md`).
 - Platform conventions come from `platforms/<p>.md`. Page frame from `platforms/web.md` "Page frame" and the `frame` answer (skip the frame for CLI, editor extension and chat surfaces; their host sets it).
 
 ## 4. Document
-- `<out>/DESIGN.md` from `templates/DESIGN.md`: principles (3, specific), token tables, type specimen, page frame, component specs, noise budget, do/don't pairs. It must be concise enough for an agent to follow.
-- `<out>/system.html` (or a stack route): a live gallery of tokens and every component state, in light and dark, including the page frames and page head.
+- `<out>/DESIGN.md` from `templates/DESIGN.md`: principles (3, specific), token tables, type specimen, page frame, component specs, noise budget, completeness floor, link style, image roles, do/don't pairs. It holds current rules only and stays under 16 KB, with no history (`lint.mjs` rule `design-size`), so an agent can follow it.
+- `<out>/system.html` (or a stack route): a live gallery of tokens and every component state, in light and dark, including the page frames and page head. It loads the prototype's own `tokens.css`, `app.css` and `app.js`. After phase 6 it shows the real components: the same classes and render functions, or embedded pages. A hand-made copy drifts and misleads.
 
 Tick phase 5. Next: `workflow/6-build.md`.

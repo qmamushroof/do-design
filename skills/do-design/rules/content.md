@@ -5,7 +5,9 @@
 - Uneven, plausible numbers: 1,238 not 1,000; +1.83% not +10%; $48.20 not $50. Mix magnitudes, and include zeros and negatives where real.
 - Varied timestamps (just now, 14 min ago, yesterday 16:42, 3 Mar). Varied text lengths, including a long name, a missing avatar and a truncated title.
 - Every screen includes at least one edge case in its default state (long string, empty optional field, 0 count) to prove the layout holds.
-- Images: domain-specific and consistent in treatment. Mark placeholders clearly in the handoff. No people-stock clichés (handshakes, laptop smiles).
+- **Enough data to test the design**: any list, index, search result or table shows at least two pages of records (usually 20 or more), and at least 8 when the real set is small. Vary length, status and missing fields. Three sample items prove nothing about a list, its filters or its paging.
+- **Totals match the data.** A count shown anywhere (home page, heading, filter, badge) equals the number of records in the prototype. A "Demo" label does not excuse a mismatch.
+- Images: see `rules/imagery.md`. Domain-specific and consistent in treatment. Mark placeholders clearly in the handoff. No people-stock clichés (handshakes, laptop smiles).
 
 ## Source of truth
 - Identifiers, schema names, error codes, routes and fixed copy strings come verbatim from the project docs listed in `state.md` `## Doc constraints`, with a `file:line` source. Never write them from memory.

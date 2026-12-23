@@ -4,11 +4,11 @@
 - **Containers**: marketing max 1200–1320px; app shells are fluid with a 240–280px sidebar (collapsible to 64–72px icons); reading width 680–760px.
 - **Page frame** (decide once, in phase 5, as the `frame` answer; never change it during a fix pass without asking):
   - Single-column pages (lists, settings, forms, docs, detail pages): centred column, `max-width` 1080–1200px, `margin-inline: auto`, gutter padding on both sides.
-  - Tool views (list + detail split, canvas, data grid, editor): full width from the gutter.
+  - Tool views (list + detail split, canvas, data grid, editor): full width from the gutter. A hub that lists tools, or a calculator or checklist, is a normal page (`.page`).
   - The app header stays full width. Breadcrumbs, tabs, page title and page actions share the content column of the page below them: the `h1` and breadcrumbs start at the same x.
   - Never left-align a narrow column on a wide screen.
   - Implement as two shared classes (`.page`, `.page-wide`) and one `.page-head`; no screen sets its own width.
-- **Zoom**: the layout survives browser zoom 50–400% and text-only zoom 200% (see `rules/accessibility.md` "Zoom"). At 400% (320 CSS px) the sidebar collapses, split views stack, sticky bars un-stick under `@media (max-height: 480px)`. At 50% (2560 CSS px) centred frames stay centred and nothing stretches.
+- **Zoom**: the layout survives browser zoom 25–400% and text-only zoom 200% (see `rules/accessibility.md` "Zoom"). At 400% (320 CSS px) the sidebar collapses, split views stack, sticky bars un-stick under `@media (max-height: 480px)`. At 50% (2560 CSS px) centred frames stay centred and nothing stretches.
 - **Navigation**:
   - Marketing: top bar ≤ 7 items, with a sticky header that shrinks or hides on scroll down.
   - Apps: sidebar for 5+ sections, top tabs for 2–5, breadcrumbs for depth > 2, command palette (Ctrl/⌘K) for power users. No single-key global shortcuts unless they can be turned off.

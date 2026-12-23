@@ -5,11 +5,15 @@
 //   phase <n|done>             set "phase:"
 //   append <section> <line>    append a line to "## <section>" (created if missing)
 //   tick <phase> <text>        tick the checklist box "- [ ] <phase>: ...<text>..." (case-insensitive)
-//   check <phase>              exit 1 and list unticked boxes for that phase
+//   gate <A|B|C> <approved|adjust|change|skipped> --shots <a.png,b.png> --note "<the user's words>"
+//                              record what the user said when shown pictures (section "## Gates"; the latest line per gate counts)
+//   check <phase>              exit 1 and list unticked boxes, missing gate approvals and missing evidence files
+//                              phases: 0-8, 6a (reference screens, gate B), 6b (the rest, gate C); 6 = 6a + 6b
 //   show                       print phase and checklist status
 // Values are rejected if they contain an em dash or an absolute local path. Every write is read back and verified.
 // Generated from src/skill/scripts/state.mts in the do-design repo. Do not edit the .mjs.
-import { readFileSync, writeFileSync, existsSync } from 'node:fs';
+import { readFileSync, writeFileSync, existsSync, readdirSync, statSync } from 'node:fs';
+import { dirname, join, resolve } from 'node:path';
 
 /** A checklist line "- [ ] <phase>: <text>": ticked is "x" or " ". */
 interface Box {
@@ -21,7 +25,7 @@ interface Box {
 
 const [file, cmd, ...rest] = process.argv.slice(2);
 function die(msg: string, code = 2): never { console.error(`state: ${msg}`); process.exit(code); }
-if (!file || !cmd) die('usage: node state.mjs <state.md> set|phase|append|tick|check|show ...');
+if (!file || !cmd) die('usage: node state.mjs <state.md> set|phase|append|tick|gate|check|show ...');
 if (!existsSync(file)) die(`${file} not found (create it from templates/state.md first)`);
 
 const src = readFileSync(file, 'utf8').replace(/\r\n/g, '\n');
@@ -49,6 +53,92 @@ const boxes = (phase?: string): Box[] =>
     .map((m): Box => ({ line: m[0], ticked: m[1] === 'x' ? 'x' : ' ', phase: m[2] ?? '', text: m[3] ?? '' }))
     .filter((b) => phase === undefined || b.phase === phase);
 
+const appendTo = (section: string, line: string): string => {
+  const m = new RegExp(`^## ${escapeRe(section)}\\s*$`, 'mi').exec(src);
+  if (!m) return src.replace(/\n*$/, `\n\n## ${section}\n${line}\n`);
+  const after = m.index + m[0].length;
+  const nextHead = src.slice(after).search(/^## /m);
+  const end = nextHead < 0 ? src.length : after + nextHead;
+  const body = src.slice(after, end).replace(/\n+$/, '');
+  return src.slice(0, after) + body + '\n' + line + '\n' + (nextHead < 0 ? '' : '\n') + src.slice(end);
+};
+
+// ---- gates: the user looked at pictures and answered. A ticked box is not evidence; a gate line with existing files is.
+const GATES = ['A', 'B', 'C'];
+const VERDICTS = ['approved', 'adjust', 'change', 'skipped'];
+interface Gate {
+  verdict: string;
+  shots: string[];
+}
+const keyOf = (key: string): string => src.match(new RegExp(`^${escapeRe(key)}:[ \\t]*(.*)$`, 'm'))?.[1]?.trim() ?? '';
+/** Paths are relative to the project root: the working directory or any folder above state.md. */
+const findFile = (path: string): string | null => {
+  const roots = [process.cwd()];
+  for (let d = dirname(resolve(file)); ; d = dirname(d)) { roots.push(d); if (dirname(d) === d) break; }
+  return roots.map((d) => join(d, path)).find((f) => existsSync(f) && statSync(f).isFile()) ?? null;
+};
+const lastGate = (id: string): Gate | null => {
+  const m = [...src.matchAll(new RegExp(`^- gate ${id}: (\\w+)(?:.*? shots: ([^\u00b7\\n]*))?`, 'gm'))].at(-1);
+  return m ? { verdict: m[1] ?? '', shots: (m[2] ?? '').split(',').map((x) => x.trim()).filter((x) => x && x !== 'none') } : null;
+};
+const isWeb = (): boolean => /\bweb\b/i.test(keyOf('platforms'));
+const canShoot = (): boolean => !/^none/i.test(keyOf('shots'));
+const screenCount = (): number => { const n = parseInt(keyOf('screens'), 10); return Number.isFinite(n) ? n : 0; };
+/** From the `directions` answer; without one, the defaults in workflow/4-direction.md. */
+const directionCount = (): number => {
+  const n = /^(?:- )?directions:\D*([1-5])/m.exec(src)?.[1];
+  return n ? Number(n) : /^(?:skip|quick)/.test(keyOf('depth')) ? 1 : 3;
+};
+/** Why these files are not enough to show the user for this gate. */
+const shotProblems = (id: string, shots: string[]): string[] => {
+  const out = shots.filter((f) => !findFile(f)).map((f) => `gate ${id}: file not found: ${f}`);
+  if (id === 'A') {
+    // Three home pages, one per direction, are not enough: count distinct screens, ignoring width and theme suffixes.
+    const screens = Math.min(3, screenCount() || 3), dirs = directionCount();
+    const distinct = new Set(shots.map((f) => f.replace(/\\/g, '/').replace(/\.\w+$/, '').replace(/(?:-\d{3,4}|-dark|-light)+$/, ''))).size;
+    if (distinct < screens * dirs) out.push(`gate A: list ${screens} different screens for each of ${dirs} direction(s), ${screens * dirs} in all, named <direction>-<screen>-<width> (got ${distinct}; set "screens" if the scope is smaller)`);
+  } else if (!shots.length) out.push(`gate ${id}: no files listed`);
+  if (id === 'B' && isWeb() && canShoot()) for (const w of ['375', '1920']) if (!shots.some((f) => new RegExp(`-${w}\\b`).test(f))) out.push(`gate B: no ${w}px capture listed`);
+  return out;
+};
+const gateProblems = (id: string): string[] => {
+  const g = lastGate(id);
+  if (!g) return [`gate ${id}: no user answer recorded. Show the pictures, ask, then run: state.mjs <state.md> gate ${id} <verdict> --shots <files> --note "<their words>"`];
+  if (g.verdict === 'skipped') return keyOf('depth') === 'skip' ? [] : [`gate ${id}: only a run with "depth: skip" may skip it`];
+  if (g.verdict !== 'approved') return [`gate ${id}: the last answer was "${g.verdict}". Change it, show new pictures and ask again`];
+  return shotProblems(id, g.shots);
+};
+/** report.json files written by shoot.mjs under <out>/shots. */
+const reports = (dir: string, depth = 0): string[] => (existsSync(dir) && depth < 3
+  ? readdirSync(dir).flatMap((f) => { const q = join(dir, f); return statSync(q).isDirectory() ? reports(q, depth + 1) : f === 'report.json' ? [q] : []; })
+  : []);
+const auditProblems = (): string[] => {
+  const dir = dirname(resolve(file));
+  const audit = join(dir, 'audit.md');
+  if (!existsSync(audit)) return ['audit.md not found next to state.md'];
+  const last = readFileSync(audit, 'utf8').replace(/\r\n/g, '\n').split(/^## Pass /m).at(-1) ?? '';
+  const out: string[] = [];
+  const rows = last.split('\n').filter((l) => l.startsWith('|')).map((l) => l.split('|').slice(1, -1).map((c) => c.trim()));
+  const head = rows.findIndex((r) => r.some((c) => /^completeness/i.test(c)));
+  const col = rows[head]?.findIndex((c) => /^completeness/i.test(c)) ?? -1;
+  if (head < 0 || !/^[1-5]\b/.test(rows[head + 2]?.[col] ?? '')) out.push('audit.md: the last pass has no Completeness score');
+  if (!/^worst screen:[ \t]*[^\s<]/im.test(last)) out.push('audit.md: the last pass does not name the worst screen');
+  if (isWeb() && /^playwright/i.test(keyOf('shots'))) {
+    const wide = reports(join(dir, 'shots')).some((f) => /"variant": "1920/.test(readFileSync(f, 'utf8')));
+    if (!wide) out.push('shots: no report.json with a 1920px capture (run shoot.mjs with its default sizes)');
+  }
+  return out;
+};
+/** Files and answers a phase needs besides its boxes. State files from before v0.4 have no gates and are left alone. */
+const evidence = (phase: string): string[] => {
+  if (!/^## Gates\s*$/m.test(src) && !boxes('6a').length) return [];
+  if (phase === '4') return gateProblems('A');
+  if (phase === '6a') return gateProblems('B');
+  if (phase === '6b') return [...gateProblems('B'), ...(screenCount() > 12 ? gateProblems('C') : [])];
+  if (phase === '7') return auditProblems();
+  return [];
+};
+
 switch (cmd) {
   case 'set': {
     const [key, ...v] = rest;
@@ -69,18 +159,7 @@ switch (cmd) {
     const [section, ...l] = rest;
     if (!section || !l.length) die('append <section> <line>');
     const line = clean(l.join(' '));
-    const head = new RegExp(`^## ${escapeRe(section)}\\s*$`, 'mi');
-    let next: string;
-    const m = head.exec(src);
-    if (!m) next = src.replace(/\n*$/, `\n\n## ${section}\n${line}\n`);
-    else {
-      const after = m.index + m[0].length;
-      const nextHead = src.slice(after).search(/^## /m);
-      const end = nextHead < 0 ? src.length : after + nextHead;
-      const body = src.slice(after, end).replace(/\n+$/, '');
-      next = src.slice(0, after) + body + '\n' + line + '\n' + (nextHead < 0 ? '' : '\n') + src.slice(end);
-    }
-    save(next, (b) => b.includes(line));
+    save(appendTo(section, line), (b) => b.includes(line));
     console.log(`state: appended to ## ${section}`);
     break;
   }
@@ -99,11 +178,36 @@ switch (cmd) {
     console.log(`state: ticked ${phase}: ${hit.text}`);
     break;
   }
+  case 'gate': {
+    const flagAt = (name: string): number => rest.indexOf(name);
+    const value = (name: string): string => { const i = flagAt(name); return i >= 0 ? rest[i + 1] ?? '' : ''; };
+    const id = (rest[0] ?? '').toUpperCase(), verdict = rest[1] ?? '';
+    if (!GATES.includes(id) || !VERDICTS.includes(verdict)) die('gate <A|B|C> <approved|adjust|change|skipped> --shots <a.png,b.png> --note "<their words>"');
+    const shots = value('--shots').split(',').map((x) => x.trim()).filter(Boolean);
+    const note = clean(value('--note')).replace(/\s+/g, ' ').trim();
+    if (verdict === 'skipped') { if (keyOf('depth') !== 'skip') die('only a run with "depth: skip" may skip a gate', 1); }
+    else {
+      if (!note) die('--note is required: quote what the user answered', 1);
+      const bad = shotProblems(id, shots);
+      if (bad.length) die(bad.join('; '), 1);
+    }
+    const line = clean(`- gate ${id}: ${verdict} · ${today} · shots: ${shots.join(', ') || 'none'} · ${verdict === 'skipped' ? 'not reviewed by the user' : `"${note}"`}`);
+    save(appendTo('Gates', line), (b) => b.includes(line));
+    console.log(`state: gate ${id} = ${verdict}`);
+    break;
+  }
   case 'check': {
     const phase = rest[0];
     if (phase === undefined) die('check <phase>');
-    const open = boxes(phase).filter((b) => b.ticked === ' ');
-    if (open.length) { for (const b of open) console.log(`✗ ${phase}: ${b.text}`); console.log(`state: phase ${phase} not done (${open.length} unticked)`); process.exit(1); }
+    const parts = phase === '6' && boxes('6a').length ? ['6a', '6b'] : [phase];
+    const open = parts.flatMap((p) => boxes(p).filter((b) => b.ticked === ' ').map((b) => `${p}: ${b.text}`));
+    const missing = [...new Set(parts.flatMap(evidence))];
+    if (!parts.some((p) => boxes(p).length)) die(`no checklist boxes for phase ${phase}`, 1);
+    if (open.length || missing.length) {
+      for (const x of [...open, ...missing]) console.log(`✗ ${x}`);
+      console.log(`state: phase ${phase} not done (${open.length} unticked, ${missing.length} without evidence)`);
+      process.exit(1);
+    }
     console.log(`state: phase ${phase} checklist complete`);
     break;
   }

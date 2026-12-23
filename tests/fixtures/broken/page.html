@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Broken layout fixture</title>
+<style>
+  body { margin: 0; font: 1rem/1.5 system-ui, sans-serif; }
+  main { max-width: 60rem; margin-inline: auto; padding: 24px; }
+  /* An illustration drawn over the search button. */
+  .hero { position: relative; height: 160px; }
+  .hero .art { position: absolute; inset: 0; background: #dde6ee; }
+  /* A column squeezed to a few pixels. */
+  .pair { display: grid; grid-template-columns: 12px 1fr; }
+  .pair p { overflow-wrap: anywhere; margin: 0; }
+  /* Five cards in rows of three. */
+  .cards { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; padding: 0; list-style: none; }
+  .cards li { min-height: 90px; border: 1px solid #ccd; }
+  /* Fine: a table header hidden visually but kept for screen readers. */
+  table, tbody { display: block; }
+  thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  thead th { overflow-wrap: anywhere; width: 14px; display: block; }
+  /* Fine: a sticky bar that content scrolls under, and a label over its own checkbox. */
+  .bar { position: sticky; top: 0; background: #fff; }
+</style>
+</head>
+<body>
+<header class="bar"><a href="page.html">Fixture home</a></header>
+<main>
+  <h1>Find a walk near you</h1>
+  <div class="hero"><button type="button">Search walks</button><div class="art"></div></div>
+  <div class="pair"><p>Opening hours</p><p>Open every day until sunset, all year.</p></div>
+  <ul class="cards"><li>Ridge path</li><li>River loop</li><li>Old quarry</li><li>North wood</li><li>Mill lane</li></ul>
+  <table><thead><tr><th scope="col">Where the path starts</th></tr></thead><tbody><tr><td>North gate</td></tr></tbody></table>
+  <label><input type="checkbox"> Only show walks that are open today</label>
+  <p><button type="button">Load the map</button></p>
+</main>
+</body>
+</html>

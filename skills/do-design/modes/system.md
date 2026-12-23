@@ -2,6 +2,8 @@
 
 `/do-design system [path]`: create, extract or complete a design system only.
 
+Read `.do-design/rules.md` first, if it exists. Its lines are standing decisions by the user.
+
 ## A. Existing codebase (styles or components found)
 1. **Extract**: Grep colour literals (hex/rgb/hsl/oklch), font families, font sizes, spacing values, radii, shadows, breakpoints, z-indices across styles and components. Count how often each value occurs.
 2. **Cluster**: merge near-duplicates (ΔE < 3 for colour, ±1px for size). Map each cluster to a token role. Flag outliers and inconsistencies, with counts and file locations.

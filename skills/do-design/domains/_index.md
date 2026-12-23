@@ -1,6 +1,6 @@
 # Domain index
 
-Pick 1, or 2 to blend. Read only the chosen cards. If nothing fits, use the nearest card plus research, and note the gap in `state.md`.
+Pick 1, or 2 to blend. Blend 2 when the product has two kinds of page, for example listings plus guides (`directory-listings` + `media-editorial`): one card rarely covers both, and the uncovered pages end up thin. Read only the chosen cards. If nothing fits, use the nearest card plus research, and note the gap in `state.md`.
 
 | slug | keywords |
 |---|---|
@@ -9,6 +9,7 @@ Pick 1, or 2 to blend. Read only the chosen cards. If nothing fits, use the near
 | fintech | bank, payments, wallet, invest, retail brokerage, crypto, web3 wallet, insurance, accounting, expenses (pro trading: trading-markets) |
 | ecommerce | store, shop, catalog, product page, cart, checkout, DTC |
 | marketplace | listings, two-sided, classifieds, gig, sellers/buyers, reviews |
+| directory-listings | directory, finder, listings without checkout, provider check, comparison, reviews, local guide |
 | healthcare | patient portal, telehealth, clinic, EHR, pharmacy, appointments |
 | wellness-fitness | fitness, workout, habit, meditation, nutrition, sleep, tracking |
 | education | LMS, course, learning, quiz, school, university, kids learning |

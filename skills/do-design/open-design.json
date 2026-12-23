@@ -3,7 +3,7 @@
   "specVersion": "1.0.0",
   "name": "do-design",
   "title": "do-design",
-  "version": "0.3.1",
+  "version": "0.4.0",
   "description": "Interview, research, design system, clickable responsive prototype, verified audit and developer handoff for any UI surface.",
   "license": "Apache-2.0",
   "tags": [

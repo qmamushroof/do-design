@@ -3,7 +3,9 @@
 // Usage: node smoke.mjs <prototype dir>
 // For every page: no JS errors; every ?state= shows its [data-state] blocks and hides the others, with visible
 // content in main; live region exists at load; dialogs restore focus; menus close on Escape; listbox
-// aria-activedescendant stays valid; focus never drops to body after a re-render. Exit 1 on any failure.
+// aria-activedescendant stays valid; focus never drops to body after a re-render. Layout sweep in light
+// and dark: text keeps its distance from the edge of filled boxes, no accent edge on one side of a box, blocks in
+// the page frame share a left edge. Exit 1 on any failure.
 // Generated from src/skill/scripts/smoke.mts in the do-design repo. Do not edit the .mjs.
 import { readdirSync, statSync, readFileSync } from 'node:fs';
 import { join, resolve, extname, relative } from 'node:path';
@@ -20,7 +22,47 @@ const browser = await found.pw.chromium.launch();
 const fails: string[] = [];
 const rel = (p: string): string => relative(process.cwd(), p).replace(/\\/g, '/');
 
-for (const file of pages) {
+/** Runs in the page. Returns one line per layout defect. */
+function layoutSweep(): string[] {
+  const out: string[] = [];
+  const vw = document.documentElement.clientWidth;
+  const clear = (c: string): boolean => c === 'transparent' || /,\s*0\)$|\/\s*0\)$/.test(c);
+  const shown = (el: Element): boolean => !el.closest('[hidden], [data-proto-chrome], .sr-only, .skip-link, dialog:not([open])') && el.getClientRects().length > 0;
+  const label = (el: Element): string => el.tagName.toLowerCase() + (typeof el.className === 'string' && el.className ? '.' + el.className.trim().split(/\s+/)[0] : '');
+  const backdrop = (el: Element): string => { for (let p = el.parentElement; p; p = p.parentElement) { const c = getComputedStyle(p).backgroundColor; if (!clear(c)) return c; } return 'rgb(255, 255, 255)'; };
+  for (const el of document.querySelectorAll('body *')) {
+    if (!shown(el)) continue;
+    const s = getComputedStyle(el), b = el.getBoundingClientRect();
+    if (b.width >= 24 && b.height >= 24) {
+      const l = parseFloat(s.borderLeftWidth), r = parseFloat(s.borderRightWidth);
+      const one = (l >= 2 && r === 0 && !clear(s.borderLeftColor)) || (r >= 2 && l === 0 && !clear(s.borderRightColor));
+      const inset = /(?:^|\) )(-?\d+(?:\.\d+)?)px 0px 0px (?:-?\d+(?:\.\d+)?px )?inset/.exec(s.boxShadow);
+      if (one || (inset && Math.abs(parseFloat(inset[1] ?? '0')) >= 2)) out.push(`accent edge on one side of ${label(el)}`);
+    }
+    if (b.width < 160 || b.height < 48 || b.width >= vw * 0.98 || clear(s.backgroundColor) || s.backgroundColor === backdrop(el)) continue;
+    if (el.matches('button, a.btn, input, select, textarea, code, tr, td, th, thead, tbody, table, img, video, canvas, svg')) continue;
+    const walker = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
+    for (let n; (n = walker.nextNode());) {
+      const p = n.parentElement;
+      if (!(n.textContent ?? '').trim() || !p || !shown(p) || p.closest('table, pre, [data-media]')) continue;
+      const range = document.createRange();
+      range.selectNodeContents(n);
+      const tight = [...range.getClientRects()].some((c) => c.width > 1 && (c.left - b.left < 7 || b.right - c.right < 0 || c.top - b.top < 3 || b.bottom - c.bottom < 3));
+      if (tight) { out.push(`text touches the edge of filled box ${label(el)}: "${(n.textContent ?? '').trim().slice(0, 30)}"`); break; }
+    }
+  }
+  const frame = document.querySelector('.page, .page-wide');
+  if (frame) {
+    const kids = [...frame.children].filter((el) => shown(el) && !/absolute|fixed/.test(getComputedStyle(el).position)).map((el) => ({ el, b: el.getBoundingClientRect() })).filter((k) => k.b.width > 0 && k.b.width < vw * 0.98);
+    const count = new Map<number, number>();
+    for (const k of kids) count.set(Math.round(k.b.left), (count.get(Math.round(k.b.left)) ?? 0) + 1);
+    const left = [...count].sort((a, b) => b[1] - a[1])[0]?.[0] ?? 0;
+    for (const k of kids) if (Math.abs(k.b.left - left) > 2 && Math.abs(k.b.left - (vw - k.b.right)) > 2) out.push(`${label(k.el)} starts at ${Math.round(k.b.left)}px, the rest of the page at ${left}px`);
+  }
+  return [...new Set(out)].slice(0, 8);
+}
+
+async function smokePage(file: string): Promise<void> {
   const name = rel(file);
   const fail = (msg: string): void => { fails.push(`${name}: ${msg}`); };
   const ctx = await browser.newContext({ viewport: { width: 1280, height: 900 } });
@@ -37,7 +79,7 @@ for (const file of pages) {
     live: !!document.querySelector('#dd-status[role="status"]'),
     states: window.DD ? window.DD.states() : [],
   }));
-  if (!info.hasDD) { fail('app.js not loaded (window.DD missing)'); await ctx.close(); continue; }
+  if (!info.hasDD) { fail('app.js not loaded (window.DD missing)'); await ctx.close(); return; }
   if (!info.live) fail('no role="status" live region at load');
 
   for (const state of info.states) {
@@ -54,6 +96,11 @@ for (const file of pages) {
     if (r.wrongShown) fail(`state ${state}: ${r.wrongShown} block(s) of other states visible`);
     if (r.wrongHidden) fail(`state ${state}: ${r.wrongHidden} block(s) of this state hidden`);
     if (r.chars < 20) fail(`state ${state}: main content not visible (${r.chars} chars)`);
+    for (const scheme of ['light', 'dark'] as const) {
+      await page.emulateMedia({ colorScheme: scheme });
+      for (const d of await page.evaluate(layoutSweep)) fail(`state ${state}, ${scheme}: ${d}`);
+    }
+    await page.emulateMedia({ colorScheme: 'light' });
   }
   await page.goto(url, { waitUntil: 'networkidle' });
 
@@ -93,6 +140,22 @@ for (const file of pages) {
     if (r.body) fail('listbox: focus dropped to body after selection');
   }
 
+  // Filters: a quick filter adds a removable chip; removing it clears the filter and keeps focus on the page.
+  const quick = await page.$('[data-filter-panel] [data-filter] button[aria-pressed="false"]:visible');
+  if (quick) {
+    await quick.focus();
+    await page.keyboard.press('Enter');
+    const chip = await page.$('[data-filter-chips] button:visible');
+    if (!chip) fail('filters: choosing a filter shows no removable chip');
+    else {
+      await chip.focus();
+      await page.keyboard.press('Enter');
+      const r = await quick.evaluate((el) => ({ off: el.getAttribute('aria-pressed') === 'false', body: document.activeElement === document.body }));
+      if (!r.off) fail('filters: removing a chip does not clear its filter');
+      if (r.body) fail('filters: focus dropped to body after removing a chip');
+    }
+  }
+
   // Re-render buttons: after an action that re-renders, focus must not be on body.
   const accept = await page.$('[data-accept]:visible');
   if (accept) {
@@ -112,7 +175,13 @@ for (const file of pages) {
   for (const e of errors) fail(`JS error: ${e.slice(0, 160)}`);
   await ctx.close();
 }
+// Up to 4 pages at a time.
+let nextPage = 0;
+await Promise.all(Array.from({ length: Math.min(4, pages.length) }, async () => {
+  for (let i = nextPage++; i < pages.length; i = nextPage++) { const f = pages[i]; if (f) await smokePage(f); }
+}));
 await browser.close();
+fails.sort();
 for (const f of fails) console.log(`✗ ${f}`);
 console.log(`smoke: ${pages.length} pages, ${fails.length} failure(s)`);
 process.exit(fails.length ? 1 : 0);

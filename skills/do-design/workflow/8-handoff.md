@@ -7,7 +7,8 @@ Write `<out>/handoff.md` from `templates/handoff.md`. Depth follows `handoff`. N
 - **Components**: per component: anatomy, variants, sizes, states table, tokens used, a11y (role, keyboard, ARIA), and implementation notes (e.g. compound component API).
 - **Screens**: purpose, page frame (archetype), layout grid per breakpoint, responsive and zoom behaviour, states, data dependencies, edge cases.
 - **Interactions and motion**: trigger → change → duration/easing token → reduced-motion fallback.
-- **Assets**: fonts (source, license, **exact weight files shipped**; every weight used in CSS must be shipped; self-hosted files to precache for PWA/CSP), icon set, images (placeholders to replace).
+- **Assets**: fonts (source, license, **exact weight files shipped**; every weight used in CSS must be shipped; self-hosted files to precache for PWA/CSP), icon set, images (source, author, licence, credit line; placeholders to replace).
+- **Requirement coverage**: the table from `brief.md`. Every in-scope requirement without a screen is listed as not covered.
 - **Spec deltas**: the `## Doc deltas` table from `state.md` (doc file:line, documented value, design value, user decision).
 - **Open questions**: every `GAP:` and `NEW (needs owner)` item, plus decisions that need stakeholder input.
 
@@ -17,7 +18,7 @@ If `## Doc deltas` is non-empty, ask one MCQ: Update the docs now (Recommended) 
 ## Final message to user (≤15 lines)
 - What was made: counts of screens, components and tokens.
 - How to open it: the path to `prototype/index.html` and `system.html`, or the route and dev command.
-- Verification result: pass number and scores (including Calm/noise), plus anything deferred.
+- Verification result: pass number and scores (including Balance and Completeness), the worst screen, and any gate that was skipped or not reviewed, plus anything deferred.
 - Spec deltas count and whether the docs were updated.
 - Assumptions made (Skip/Quick).
 - 2–3 suggested next steps, phrased as `/do-design iterate "<change>"` commands.

@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Taste check: react to pictures</title>
+<!-- Shown in the interview (questions/bank.md: richness, containers, links). Same page, same words, different treatment.
+     Neutral on purpose: it asks about fullness and links, not colour or type. EDIT the words to fit the product if you like. -->
+<style>
+  :root { color-scheme: light; --c-bg: #eeeeec; --c-paper: #ffffff; --c-fg: #1c1d1f; --c-mute: #5c6066; --c-line: #d6d8db; --c-soft: #f1f2f3; --c-link: #1f5fa8; --c-deep: #46607a; --c-tint1: #cbd8e4; --c-tint2: #d9dfd2; --c-tint3: #e4dacb; }
+  * { box-sizing: border-box; margin: 0; }
+  body { font: 1rem/1.5 system-ui, sans-serif; background: var(--c-bg); color: var(--c-fg); padding: 2rem 1.5rem 4rem; }
+  main { max-width: 80rem; margin-inline: auto; display: grid; gap: 3rem; }
+  h1 { font-size: 1.75rem; } h2 { font-size: 1.25rem; }
+  .opts { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr)); gap: 1.5rem; margin-top: 1rem; align-items: start; }
+  figure { display: grid; gap: 0.5rem; }
+  figcaption { font-weight: 600; } figcaption span { font-weight: 400; color: var(--c-mute); }
+  .shot { background: var(--c-paper); border: 1px solid var(--c-line); padding: 1.25rem; display: grid; align-content: start; gap: 0.875rem; font-size: 0.875rem; }
+  .page { min-height: 31rem; }
+  .h { font-size: 1.5rem; font-weight: 700; line-height: 1.2; }
+  .s { font-size: 1rem; font-weight: 700; }
+  ul { list-style: none; padding: 0; display: grid; }
+  .t { font-weight: 600; } .m { color: var(--c-mute); font-size: 0.8125rem; }
+  .rows li { display: grid; padding-block: 0.625rem; border-bottom: 1px solid var(--c-line); }
+  .cards { grid-template-columns: 1fr 1fr; gap: 0.75rem; }
+  .c { display: grid; align-content: start; gap: 0.25rem; padding: 0.75rem; }
+  .soft .c { background: var(--c-soft); border-radius: 6px; }
+  .lined .c { border: 1px solid var(--c-line); border-radius: 6px; }
+  svg { display: block; width: 100%; height: auto; border-radius: 4px; }
+  .lead { display: grid; gap: 0.5rem; background: var(--c-soft); border-radius: 6px; padding: 0.875rem; }
+  .lead.two { grid-template-columns: 1fr 1fr; align-items: center; gap: 0.875rem; }
+  a { color: var(--c-link); }
+  .l-colour a { text-decoration: none; }
+  .l-hover a { text-decoration: none; } .l-hover a:hover, .l-hover a:focus-visible, .l-hover .demo { text-decoration: underline; }
+</style>
+</head>
+<body>
+<main>
+  <div><h1>React to pictures</h1><p>There is no right answer. Say which one feels right for this product, and what you dislike.</p></div>
+  <section aria-labelledby="q1"><h2 id="q1">1. How full should inner pages feel?</h2>
+    <div class="opts">
+      <figure><figcaption>A. Sparse <span>title, text and links</span></figcaption>
+        <div class="shot page"><p class="h">Guides</p><p>Short reads before you go.</p><ul class="rows"><li><span class="t">Choose a walk by season</span><span class="m">6 min read · updated 3 Dec</span></li>
+<li><span class="t">What to carry on a wet day</span><span class="m">4 min read · updated 28 Nov</span></li>
+<li><span class="t">Reading a trail sign</span><span class="m">3 min read · updated 19 Nov</span></li></ul></div></figure>
+      <figure><figcaption>B. Balanced <span>one focal point, then the list</span></figcaption>
+        <div class="shot page soft"><p class="h">Guides</p><div class="lead two"><div><p class="s">Start here: pick your first walk</p><p class="m">Three questions, then five routes that suit you.</p></div><svg viewBox="0 0 160 90" aria-hidden="true"><rect width="160" height="90" fill="var(--c-tint1)"/><circle cx="40" cy="30" r="13" fill="var(--c-paper)"/><path d="M0 90 L36 44 L70 72 L104 38 L160 90 Z" fill="var(--c-deep)"/></svg></div><p class="s">All guides</p><ul class="cards"><li class="c"><span class="t">Choose a walk by season</span><span class="m">6 min read · updated 3 Dec</span></li>
+<li class="c"><span class="t">What to carry on a wet day</span><span class="m">4 min read · updated 28 Nov</span></li>
+<li class="c"><span class="t">Reading a trail sign</span><span class="m">3 min read · updated 19 Nov</span></li>
+<li class="c"><span class="t">Walking with a dog</span><span class="m">5 min read · updated 2 Nov</span></li></ul></div></figure>
+      <figure><figcaption>C. Rich <span>pictures, facts and side content</span></figcaption>
+        <div class="shot page lined"><p class="h">Guides</p><div class="lead"><svg viewBox="0 0 160 90" aria-hidden="true"><rect width="160" height="90" fill="var(--c-tint2)"/><circle cx="58" cy="30" r="13" fill="var(--c-paper)"/><path d="M0 90 L44 44 L76 72 L108 38 L160 90 Z" fill="var(--c-deep)"/></svg><p class="s">Start here: pick your first walk</p><p class="m">Three questions, then five routes that suit you. 1,284 walkers used it in November.</p></div><ul class="cards"><li class="c"><svg viewBox="0 0 160 90" aria-hidden="true"><rect width="160" height="90" fill="var(--c-tint1)"/><circle cx="40" cy="30" r="13" fill="var(--c-paper)"/><path d="M0 90 L36 44 L70 72 L104 38 L160 90 Z" fill="var(--c-deep)"/></svg><span class="t">Choose a walk by season</span><span class="m">6 min read · updated 3 Dec</span></li>
+<li class="c"><svg viewBox="0 0 160 90" aria-hidden="true"><rect width="160" height="90" fill="var(--c-tint2)"/><circle cx="58" cy="30" r="13" fill="var(--c-paper)"/><path d="M0 90 L44 44 L76 72 L108 38 L160 90 Z" fill="var(--c-deep)"/></svg><span class="t">What to carry on a wet day</span><span class="m">4 min read · updated 28 Nov</span></li>
+<li class="c"><svg viewBox="0 0 160 90" aria-hidden="true"><rect width="160" height="90" fill="var(--c-tint3)"/><circle cx="76" cy="30" r="13" fill="var(--c-paper)"/><path d="M0 90 L52 44 L82 72 L112 38 L160 90 Z" fill="var(--c-deep)"/></svg><span class="t">Reading a trail sign</span><span class="m">3 min read · updated 19 Nov</span></li>
+<li class="c"><svg viewBox="0 0 160 90" aria-hidden="true"><rect width="160" height="90" fill="var(--c-tint1)"/><circle cx="94" cy="30" r="13" fill="var(--c-paper)"/><path d="M0 90 L60 44 L88 72 L116 38 L160 90 Z" fill="var(--c-deep)"/></svg><span class="t">Walking with a dog</span><span class="m">5 min read · updated 2 Nov</span></li></ul></div></figure>
+    </div></section>
+  <section aria-labelledby="q2"><h2 id="q2">2. How should items in a list be held together?</h2>
+    <div class="opts">
+      <figure><figcaption>A. Ruled rows</figcaption><div class="shot"><ul class="rows"><li><span class="t">Choose a walk by season</span><span class="m">6 min read · updated 3 Dec</span></li>
+<li><span class="t">What to carry on a wet day</span><span class="m">4 min read · updated 28 Nov</span></li>
+<li><span class="t">Reading a trail sign</span><span class="m">3 min read · updated 19 Nov</span></li>
+<li><span class="t">Walking with a dog</span><span class="m">5 min read · updated 2 Nov</span></li></ul></div></figure>
+      <figure><figcaption>B. Soft filled cards</figcaption><div class="shot soft"><ul class="cards"><li class="c"><span class="t">Choose a walk by season</span><span class="m">6 min read · updated 3 Dec</span></li>
+<li class="c"><span class="t">What to carry on a wet day</span><span class="m">4 min read · updated 28 Nov</span></li>
+<li class="c"><span class="t">Reading a trail sign</span><span class="m">3 min read · updated 19 Nov</span></li>
+<li class="c"><span class="t">Walking with a dog</span><span class="m">5 min read · updated 2 Nov</span></li></ul></div></figure>
+      <figure><figcaption>C. Outlined cards</figcaption><div class="shot lined"><ul class="cards"><li class="c"><span class="t">Choose a walk by season</span><span class="m">6 min read · updated 3 Dec</span></li>
+<li class="c"><span class="t">What to carry on a wet day</span><span class="m">4 min read · updated 28 Nov</span></li>
+<li class="c"><span class="t">Reading a trail sign</span><span class="m">3 min read · updated 19 Nov</span></li>
+<li class="c"><span class="t">Walking with a dog</span><span class="m">5 min read · updated 2 Nov</span></li></ul></div></figure>
+    </div></section>
+  <section aria-labelledby="q3"><h2 id="q3">3. How should links look inside text?</h2>
+    <div class="opts">
+      <figure><figcaption>A. Underlined <span>easiest to spot</span></figcaption><div class="shot l-under"><p>Before you set out, check the <a href="#q1">weather for the ridge</a> and tell someone your route.</p></div></figure>
+      <figure><figcaption>B. Colour only <span>needs a strong colour difference</span></figcaption><div class="shot l-colour"><p>Before you set out, check the <a href="#q1">weather for the ridge</a> and tell someone your route.</p></div></figure>
+      <figure><figcaption>C. Underline on hover <span>second line shows hover</span></figcaption><div class="shot l-hover"><p>Before you set out, check the <a href="#q1">weather for the ridge</a> and tell someone your route.</p><p>Before you set out, check the <a class="demo" href="#q1">weather for the ridge</a> and tell someone your route.</p></div></figure>
+    </div></section>
+</main>
+</body>
+</html>

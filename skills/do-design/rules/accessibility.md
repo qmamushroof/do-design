@@ -3,6 +3,7 @@
 ## Perceivable
 - Contrast: text ≥ 4.5:1; large text (≥ 24px, or ≥ 18.66px bold) ≥ 3:1; UI components, focus rings and graphics needed to understand content ≥ 3:1 against adjacent colours.
 - Don't convey meaning by colour alone: add text, an icon, a pattern or position.
+- Links inside text: an underline is the safest cue. If the user chose no underline (`links` answer), the link colour needs ≥ 3:1 contrast against the surrounding text as well as 4.5:1 against the background (WCAG 1.4.1, technique G183). Add a second cue on hover and focus, and tell the user the cost: some people will not spot these links, and few colours pass both tests. Links in menus, cards and buttons are recognisable by position and are not affected.
 - Images: meaningful images get `alt`; decorative ones get `alt=""`. Icon-only buttons have an accessible name.
 - Text resizes to 200% without loss. Reflow at 320 CSS px without 2-D scrolling (except tables, maps).
 - Respect `prefers-reduced-motion`, `prefers-color-scheme`, and `forced-colors` (no info lost in Windows High Contrast).
@@ -30,7 +31,7 @@
 - Browser zoom 200% and 400% (= 640 and 320 CSS px at 1280): content reflows to one column, no horizontal scroll, no overlap or clipping, every control still reachable (1.4.4, 1.4.10).
 - Text-only zoom 200% (root font-size doubled): no clipped or overlapping text. Never fix `height` on text containers; use `min-height`, `rem` and intrinsic sizing.
 - Sticky/fixed bars must not cover more than about a third of the viewport at 400% zoom; un-stick them under a height media query (`@media (max-height: 480px)`).
-- Zoom out 50% (= 2560 CSS px): the frame still holds. Single-column pages stay centred at their max-width; nothing stretches into unreadable lines; backgrounds fill the viewport.
+- Zoom out 50% and 25% (= 2560 and 5120 CSS px): the frame still holds, and images stay inside it or span the full width. Single-column pages stay centred at their max-width, and still look deliberate at 1920 px (show that width to the user, see gates A and B); nothing stretches into unreadable lines; backgrounds fill the viewport.
 - Media queries use `em`/`rem` or CSS px widths, never device-pixel tricks. Don't disable pinch zoom.
 - `shoot.mjs --zoom` checks all of this; it runs in every verify pass.
 

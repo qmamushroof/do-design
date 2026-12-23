@@ -1,7 +1,7 @@
 {
   "name": "do-design",
-  "version": "0.3.1",
-  "description": "End-to-end UI/UX design: MCQ interview, web research, brief + IA, design system, clickable prototype, verification and handoff. Web, mobile, desktop, email, CLI/TUI, extensions, chat apps, watch, TV, car, voice, XR, kiosk/POS, game UI and OS widgets; 32 domains incl. trading, SOC and creative tools; realtime, dense workspace, canvas and multiplayer patterns.",
+  "version": "0.4.0",
+  "description": "End-to-end UI/UX design: MCQ interview, web research, brief + IA, design system, clickable prototype, verification and handoff. Web, mobile, desktop, email, CLI/TUI, extensions, chat apps, watch, TV, car, voice, XR, kiosk/POS, game UI and OS widgets; 33 domains incl. trading, SOC and creative tools; realtime, dense workspace, canvas and multiplayer patterns.",
   "author": {
     "name": "qmamushroof"
   },
@@ -21,7 +21,7 @@
   "interface": {
     "displayName": "do-design",
     "shortDescription": "Interview, research, design system, clickable prototype, audit and handoff.",
-    "longDescription": "End-to-end UI/UX design: MCQ interview, web research, brief + IA, design system, clickable prototype, verification and handoff. Web, mobile, desktop, email, CLI/TUI, extensions, chat apps, watch, TV, car, voice, XR, kiosk/POS, game UI and OS widgets; 32 domains incl. trading, SOC and creative tools; realtime, dense workspace, canvas and multiplayer patterns.",
+    "longDescription": "End-to-end UI/UX design: MCQ interview, web research, brief + IA, design system, clickable prototype, verification and handoff. Web, mobile, desktop, email, CLI/TUI, extensions, chat apps, watch, TV, car, voice, XR, kiosk/POS, game UI and OS widgets; 33 domains incl. trading, SOC and creative tools; realtime, dense workspace, canvas and multiplayer patterns.",
     "developerName": "qmamushroof",
     "category": "Design",
     "capabilities": [
