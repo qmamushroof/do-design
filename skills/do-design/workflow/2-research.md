@@ -12,14 +12,22 @@ Start this right after interview round 1. It runs in the background while the re
 - Exemplar minimum N: Skip mode or Quick 4, Standard 6, Deep 8 plus competitors. N means inspected with screenshots, not just named.
 
 ## When it returns
-- Read only its summary of 15 lines or fewer. Open `research.md` only when phase 4 needs detail.
+- Read only its summary of 20 lines or fewer. Open `research.md` only when phase 4 needs detail.
 - Check: `research.md` lists N exemplars with screenshot paths (or a stated reason per gap). If fewer than N and web tools work, send it back once to fill the gap.
 - Discard any recommendation listed under "Out of scope". Never carry one into the brief.
 - Write 3–5 takeaways with `state.mjs append Research`:
   - Convergence: what everyone in the space does. Treat it as the baseline to meet or deliberately beat.
   - Standouts: specific moves by the best products, with the principle behind each.
   - Calm: how the calmest exemplars style status, secondary actions and containers (feeds phase 4 component vocabulary).
+  - Complete: what makes the best **inner** pages feel finished: focal point, supporting elements, how objects are shown. As important as Calm.
   - Gaps: opportunities nobody serves well.
+
+## Show the captures (Standard and Deep)
+1. Pick 6 to 8 captures from `<out>/research/refs/`: different products, at least half of them inner pages (list, detail, article, form), not home pages.
+2. Show them, numbered (contact sheet, attached images or paths), and ask `ref_reactions`. Reacting to a picture is easier than naming a product.
+3. Record each reaction under `## References` in `state.md`: `- like design/research/refs/<file>.png: <why, in their words>`, or `dislike`.
+4. Choose 2 or 3 liked captures per page type for phases 4, 6 and 7. No liked capture for a type: ask the researcher for two more of that type.
+Quick and Skip, or `shots: none`: the researcher proposes captures per page type; tick the box as "skipped" with the reason in `state.md`.
 
 ## Rules
 - Borrow principles, never layouts, branding, copy or assets. The result must not be recognisable as any one product.

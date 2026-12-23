@@ -259,6 +259,117 @@
             });
         }
     }
+    // ---- Filter panel: quick filters + removable chips + a grouped dialog with counts, all driving one list.
+    // [data-filter-panel][data-filter-target="#list"][data-page-size] holds:
+    //   role=group[data-filter="status"][data-multi] quick filters · [data-filter-chips] · dialog[data-filter-dialog] with
+    //   checkboxes (name = facet, value) and an optional [data-filter-count] in each label · [data-filter-total] · [data-filter-clear]
+    // Items: [data-filter-item] with one data-<facet> each (space-separated values). Any value within a facet, every facet at once.
+    // Optional anywhere: [data-filter-empty="#list"], [data-show-more="#list"].
+    function initFilterPanels() {
+        for (const panel of $$('[data-filter-panel]')) {
+            const targetSel = panel.dataset['filterTarget'] ?? '';
+            const list = targetSel ? $(targetSel) : null;
+            if (!list)
+                continue;
+            const items = $$('[data-filter-item]', list);
+            const pageSize = Number(panel.dataset['pageSize']) || Infinity;
+            let limit = pageSize;
+            const chosen = new Map();
+            const chips = $('[data-filter-chips]', panel);
+            const boxes = $$('[data-filter-dialog] input[type="checkbox"]', panel);
+            const quick = $$('[data-filter] button[aria-pressed]', panel);
+            const facetOf = (b) => b.closest('[data-filter]')?.dataset['filter'] ?? '';
+            const more = $$(`[data-show-more="${targetSel}"]`);
+            const empties = $$(`[data-filter-empty="${targetSel}"]`);
+            const has = (facet, value) => chosen.get(facet)?.has(value) ?? false;
+            const toggle = (facet, value, on) => {
+                const set = chosen.get(facet) ?? new Set();
+                if (on)
+                    set.add(value);
+                else
+                    set.delete(value);
+                if (set.size)
+                    chosen.set(facet, set);
+                else
+                    chosen.delete(facet);
+            };
+            const matches = (item, skip = '') => [...chosen].every(([facet, values]) => facet === skip || (item.dataset[facet] ?? '').split(/\s+/).some((v) => values.has(v)));
+            const labelOf = (facet, value) => {
+                const box = boxes.find((b) => b.name === facet && b.value === value);
+                const button = quick.find((b) => facetOf(b) === facet && b.value === value);
+                return box?.closest('label')?.querySelector('[data-filter-label]')?.textContent?.trim() || button?.textContent?.trim() || value;
+            };
+            const update = (say) => {
+                const hits = items.filter((i) => matches(i));
+                const shown = new Set(hits.slice(0, limit));
+                for (const i of items)
+                    i.hidden = !shown.has(i);
+                for (const b of quick)
+                    b.setAttribute('aria-pressed', String(has(facetOf(b), b.value)));
+                for (const b of boxes) {
+                    b.checked = has(b.name, b.value);
+                    const count = b.closest('label')?.querySelector('[data-filter-count]');
+                    if (count)
+                        count.textContent = String(items.filter((i) => matches(i, b.name) && (i.dataset[b.name] ?? '').split(/\s+/).includes(b.value)).length);
+                }
+                if (chips) {
+                    chips.replaceChildren(...[...chosen].flatMap(([facet, values]) => [...values].map((value) => {
+                        const chip = document.createElement('button');
+                        const text = labelOf(facet, value);
+                        chip.type = 'button';
+                        chip.className = 'filter-chip';
+                        chip.dataset['facet'] = facet;
+                        chip.value = value;
+                        chip.textContent = text;
+                        chip.setAttribute('aria-label', `Remove filter: ${text}`);
+                        return chip;
+                    })));
+                    chips.hidden = !chosen.size;
+                }
+                for (const el of $$('[data-filter-clear]', panel))
+                    el.hidden = !chosen.size;
+                for (const el of $$('[data-filter-total]', panel))
+                    el.textContent = String(hits.length);
+                for (const el of empties)
+                    el.hidden = hits.length > 0;
+                for (const el of more)
+                    el.hidden = hits.length <= limit;
+                if (say)
+                    announce(`${hits.length} of ${items.length} shown`);
+                panel.dispatchEvent(new CustomEvent('dd:results', { bubbles: true, detail: { count: hits.length, total: items.length } }));
+            };
+            const opener = () => $('[data-open-dialog]', panel) ?? quick[0];
+            const clear = () => { chosen.clear(); limit = pageSize; update(true); opener()?.focus(); };
+            panel.addEventListener('dd:filter', () => { for (const b of quick)
+                toggle(facetOf(b), b.value, b.getAttribute('aria-pressed') === 'true'); limit = pageSize; update(true); });
+            panel.addEventListener('change', (e) => { const b = boxes.find((x) => x === e.target); if (b) {
+                toggle(b.name, b.value, b.checked);
+                limit = pageSize;
+                update(true);
+            } });
+            chips?.addEventListener('click', (e) => {
+                const chip = target(e)?.closest('button[data-facet]');
+                if (!chip)
+                    return;
+                const index = $$('button', chips).findIndex((x) => x === chip);
+                toggle(chip.dataset['facet'] ?? '', chip.value, false);
+                update(true);
+                const rest = $$('button', chips);
+                (rest[Math.min(index, rest.length - 1)] ?? opener())?.focus();
+            });
+            for (const el of [...$$('[data-filter-clear]', panel), ...empties.flatMap((x) => $$('[data-filter-clear]', x))])
+                el.addEventListener('click', clear);
+            for (const el of more)
+                el.addEventListener('click', () => {
+                    const before = limit;
+                    limit += pageSize;
+                    update(true);
+                    const first = items.filter((i) => !i.hidden)[before];
+                    (first?.querySelector('a[href], button') ?? first)?.focus();
+                });
+            update(false);
+        }
+    }
     // ---- Listbox: role=listbox with role=option children; aria-activedescendant always valid.
     function initListboxes() {
         for (const box of $$('[role="listbox"]')) {
@@ -346,7 +457,10 @@
                     const errId = `${ensureId(field, 'field')}-error`;
                     let err = document.getElementById(errId);
                     const ok = field.checkValidity();
-                    field.toggleAttribute('aria-invalid', !ok);
+                    if (ok)
+                        field.removeAttribute('aria-invalid');
+                    else
+                        field.setAttribute('aria-invalid', 'true');
                     if (!ok) {
                         if (!err) {
                             err = Object.assign(document.createElement('p'), { id: errId, className: 'field-error' });
@@ -429,21 +543,32 @@
         for (const b of $$('[aria-haspopup="menu"][aria-expanded="true"]'))
             closeMenu(b, true);
     });
+    let started = false;
     function init() {
+        if (started)
+            return;
+        started = true;
         applyState();
         ensureLive();
         initTheme();
         initMenus();
         initTabs();
         initFilters();
+        initFilterPanels();
         initListboxes();
         initForms();
         initDevbar();
         document.dispatchEvent(new CustomEvent('dd:ready', { detail: { state } }));
     }
     window.DD = { state, states: knownStates, announce, toast, render, disable, enable, scrollTo: scrollToEl, openDialog };
-    if (document.readyState === 'loading')
-        document.addEventListener('DOMContentLoaded', init);
-    else
+    // A deferred script runs before DOMContentLoaded, while readyState is already "interactive". Starting then would fire
+    // dd:ready before a deferred screens.js after this file could listen, so wait; "load" covers a late, injected app.js.
+    if (document.readyState === 'complete')
         init();
+    else {
+        if (document.readyState === 'interactive')
+            applyState(); // no flash of other states
+        document.addEventListener('DOMContentLoaded', init);
+        addEventListener('load', init);
+    }
 })();

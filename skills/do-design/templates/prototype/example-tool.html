@@ -19,14 +19,14 @@
   </nav>
 </header>
 
-<main id="main" class="page-wide">
+<main id="main" class="page-wide" data-page-type="manage">
   <ol class="breadcrumbs" aria-label="Breadcrumb">
     <li><a href="example.html">Projects</a></li>
     <li><span aria-current="page">Checkout redesign</span></li>
   </ol>
   <div class="page-head">
     <div class="title">
-      <h1>Run 7: 3 findings</h1>
+      <h1>Run 7: 9 findings</h1>
       <p class="meta">Started 09:42 · 1280 and 375 wide · <code>run_7f3a</code></p>
     </div>
     <div class="actions">
@@ -43,6 +43,12 @@
         <li role="option" aria-selected="true" data-value="f1">Button label clipped at 375</li>
         <li role="option" aria-selected="false" data-value="f2">Price column shifted 6 px</li>
         <li role="option" aria-selected="false" data-value="f3">Footer link colour changed</li>
+        <li role="option" aria-selected="false" data-value="f4">Address form lost its heading</li>
+        <li role="option" aria-selected="false" data-value="f5">Coupon field wraps under the total</li>
+        <li role="option" aria-selected="false" data-value="f6">Payment icons load without a size</li>
+        <li role="option" aria-selected="false" data-value="f7">Delivery estimate missing for Tromsø and other northern postcodes</li>
+        <li role="option" aria-selected="false" data-value="f8">Basket count overlaps the menu</li>
+        <li role="option" aria-selected="false" data-value="f9">Terms link moved above the button</li>
       </ul>
     </section>
     <section id="detail" aria-labelledby="detail-h" class="stack">
@@ -69,20 +75,36 @@
 </main>
 
 <script>
+  // mark: [y, height] of the changed area in the picture, once per screenshot.
   const FINDINGS = {
-    f1: { title: 'Button label clipped at 375', status: ['danger', 'Failing'], where: 'checkout.html · 375 wide', body: 'The “Place order” label wraps and the second line is cut off by a fixed 40 px height.' },
-    f2: { title: 'Price column shifted 6 px', status: ['warning', 'To review'], where: 'cart.html · 1280 wide', body: 'The totals column moved right after the font change. It may be intended.' },
-    f3: { title: 'Footer link colour changed', status: ['success', 'Accepted'], where: 'all screens', body: 'The link colour now uses the accent token.' },
+    f1: { title: 'Button label clipped at 375', status: ['danger', 'Failing'], where: 'checkout.html · 375 wide', body: 'The “Place order” label wraps and the second line is cut off by a fixed 40 px height.', mark: [150, 40], facts: [['Element', 'Order button'], ['Baseline height', '64 px'], ['Run 7 height', '40 px']] },
+    f2: { title: 'Price column shifted 6 px', status: ['warning', 'To review'], where: 'cart.html · 1280 wide', body: 'The totals column moved right after the font change. It may be intended.', mark: [70, 60], facts: [['Element', 'Totals column'], ['Baseline left edge', '912 px'], ['Run 7 left edge', '918 px']] },
+    f3: { title: 'Footer link colour changed', status: ['success', 'Accepted'], where: 'all screens', body: 'The link colour now uses the accent token.', mark: [196, 16], facts: [['Element', 'Footer links'], ['Contrast before', '4.6:1'], ['Contrast now', '5.8:1']] },
+    f4: { title: 'Address form lost its heading', status: ['danger', 'Failing'], where: 'address.html · all widths', body: 'The heading above the form is gone, so screen readers announce an unnamed group.', mark: [26, 18], facts: [['Element', 'Form heading'], ['Baseline', 'Delivery address'], ['Run 7', 'Not found']] },
+    f5: { title: 'Coupon field wraps under the total', status: ['danger', 'Failing'], where: 'cart.html · 375 wide', body: 'The field no longer fits beside its button and drops below the total.', mark: [110, 34], facts: [['Element', 'Coupon field'], ['Room needed', '343 px'], ['Room available', '311 px']] },
+    f6: { title: 'Payment icons load without a size', status: ['warning', 'To review'], where: 'checkout.html · 1280 wide', body: 'The page jumps by 24 px when the icons arrive.', mark: [130, 20], facts: [['Element', 'Payment icons'], ['Layout shift before', '0'], ['Layout shift now', '0.12']] },
+    f7: { title: 'Delivery estimate missing for Tromsø and other northern postcodes', status: ['warning', 'To review'], where: 'delivery.html · all widths', body: 'The estimate line is empty for postcodes that start with 9.', mark: [90, 18], facts: [['Element', 'Estimate line'], ['Baseline', '4 to 6 days'], ['Run 7', 'Empty']] },
+    f8: { title: 'Basket count overlaps the menu', status: ['danger', 'Failing'], where: 'all screens · 768 wide', body: 'Two-digit counts run into the menu button.', mark: [12, 16], facts: [['Element', 'Basket count'], ['Gap before', '12 px'], ['Gap now', '-3 px']] },
+    f9: { title: 'Terms link moved above the button', status: ['success', 'Accepted'], where: 'checkout.html · all widths', body: 'Legal asked for the terms before the order button.', mark: [134, 14], facts: [['Element', 'Terms link'], ['Baseline', 'Below the button'], ['Run 7', 'Above the button']] },
   };
+  const screen = (x, name, mark) => `<g transform="translate(${x} 0)"><rect x="10" y="4" width="200" height="216" rx="8" fill="var(--surface)" stroke="var(--border-strong)"/>
+    <g fill="var(--skeleton)"><rect x="24" y="14" width="60" height="8" rx="3"/><rect x="170" y="14" width="26" height="8" rx="3"/><rect x="24" y="32" width="96" height="10" rx="3"/><rect x="24" y="54" width="172" height="6" rx="3"/><rect x="24" y="76" width="110" height="22" rx="3"/><rect x="150" y="76" width="46" height="22" rx="3"/><rect x="24" y="112" width="172" height="24" rx="3"/><rect x="24" y="200" width="80" height="6" rx="3"/></g>
+    <rect x="24" y="154" width="172" height="30" rx="5" fill="var(--accent)"/>
+    ${mark ? `<rect x="17" y="${mark[0]}" width="186" height="${mark[1]}" rx="6" fill="none" stroke="var(--danger)" stroke-width="2" stroke-dasharray="5 4"/>` : ''}
+    <text x="110" y="240" text-anchor="middle" font-size="12" fill="var(--text-muted)">${name}</text></g>`;
+  const evidence = (f) => `<figure class="media" data-media style="--ratio: 460 / 250"><svg viewBox="0 0 460 250" role="img" aria-label="Baseline beside run 7, the changed area is outlined">${screen(0, 'Baseline')}${screen(230, 'Run 7', f.mark)}</svg></figure>
+    <dl class="facts">${f.facts.map(([k, v]) => `<div><dt>${k}</dt><dd>${v}</dd></div>`).join('')}</dl>`;
+  const detailHtml = (f) => `<h2 id="detail-h" tabindex="-1">${f.title}</h2>
+    <p><span class="status status-${f.status[0]}">${f.status[1]}</span> <span class="meta">· ${f.where}</span></p>
+    <p>${f.body}</p>${evidence(f)}
+    <div class="row"><button class="btn btn-outline" type="button" data-accept>Accept change</button></div>`;
   document.addEventListener('dd:ready', () => {
     const detail = document.getElementById('detail');
+    detail.innerHTML = detailHtml(FINDINGS.f1);
     document.getElementById('findings').addEventListener('dd:select', (e) => {
       const f = FINDINGS[e.detail.value];
       // Re-render keeps focus on the listbox while browsing with arrows; Enter announces the change.
-      DD.render(detail, `<h2 id="detail-h" tabindex="-1">${f.title}</h2>
-        <p><span class="status status-${f.status[0]}">${f.status[1]}</span> <span class="meta">· ${f.where}</span></p>
-        <p>${f.body}</p>
-        <div class="row"><button class="btn btn-outline" type="button" data-accept>Accept change</button></div>`);
+      DD.render(detail, detailHtml(f));
       DD.announce(`${f.title}, ${f.status[1]}`);
     });
     detail.addEventListener('click', (e) => {
@@ -91,7 +113,7 @@
       DD.render(detail, `<h2 id="detail-h" tabindex="-1">${title}</h2><p><span class="status status-success">Accepted</span></p>`, { focus: 'h2' });
       DD.announce('Change accepted');
     });
-    document.getElementById('accept-all').addEventListener('click', () => DD.toast('3 findings accepted'));
+    document.getElementById('accept-all').addEventListener('click', () => DD.toast('9 findings accepted'));
   });
 </script>
 </body>

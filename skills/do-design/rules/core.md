@@ -2,6 +2,7 @@
 
 ## Hierarchy
 - One primary action per view. Secondary actions are visually quieter, never a second filled button of equal weight. Max 1 filled + 1 outlined button per toolbar or page head; every other action is ghost, link or overflow menu (see `anti-slop.md` "Noise budget").
+- Every page is finished, not only tidy: a focal point plus one supporting element drawn from real content (`anti-slop.md` "Completeness floor"). "Nothing to remove" is half the test; "nothing missing" is the other half.
 - Every region has one job. If a region needs more than about 5 competing elements (tags, buttons, numbers, icons), split it or cut it.
 - Build hierarchy with size, weight, colour and space together. Pick 2 levers per step, not all 4.
 - Users should get the screen's purpose from a 5-second scan: title, key number or state, main action.
@@ -9,12 +10,13 @@
 
 ## Spacing and layout
 - Use only spacing-scale values. Same relationship → same space. Gaps inside a group are smaller than gaps between groups (ratio ≥ 1.5×).
-- Group by proximity first, then alignment, then background. Borders and dividers come last. No box inside a box inside a box.
+- Group by proximity first, then alignment, then background. Borders and dividers come last. No box inside a box inside a box. This is about grouping text, not objects: things users compare or open (listings, plans, events, cases, guides) belong in cards or rich rows.
 - Align to a grid. Every element shares an edge with something. Optical alignment beats mathematical alignment for icons and type.
 - Line length for text 45–75ch. Numeric columns are right-aligned with tabular numerals.
+- **Lists and card grids line up**: equal card heights, matching lines (price, status, action) at the same height across a row, one column count per list. Avoid a last row with a gap: show 12 at a time (fills 2, 3 or 4 columns), and for a small fixed set choose a column count that divides it, or use rich rows. Filtered results may end unevenly.
 - Touch targets ≥ 44×44 (iOS), ≥ 48×48dp (Android), ≥ 24×24 for pointer with spacing (WCAG 2.5.8).
-- Pick a content max-width deliberately. Don't stretch forms or text to full width on large screens. Single-column pages use a centred column; tool views go full width (see `platforms/web.md` "Page frame").
-- Layout survives zoom: browser zoom 50–400% and text-only zoom 200% with no overlap, clipping, horizontal scroll or hidden controls. Size with `rem`, `ch`, `%`, `min()`/`clamp()`; never fix a height on a box that holds text (use `min-height`).
+- Pick a content max-width deliberately. Don't stretch forms or text to full width on large screens. A narrow reading column still needs something beside or above it at 1280 and 1920px (contents list, key facts, image, related items); empty margins on both sides of every page read as unfinished. Single-column pages use a centred column; tool views go full width (see `platforms/web.md` "Page frame").
+- Layout survives zoom: browser zoom 25–400% and text-only zoom 200% with no overlap, clipping, horizontal scroll or hidden controls. Size with `rem`, `ch`, `%`, `min()`/`clamp()`; never fix a height on a box that holds text (use `min-height`).
 
 ## Typography
 - 1–2 families (plus mono if needed). Use 3–4 weights max. Use a size scale; no in-between sizes.

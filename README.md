@@ -5,13 +5,14 @@
 - **Design brief**: users, information architecture, Mermaid user flows, screen inventory, content model.
 - **Design system**: `tokens.json` (single source) → CSS variables, Tailwind v4 theme, Figma variables; `DESIGN.md`; a live component gallery.
 - **Clickable prototype**: every screen in the brief, with real content, empty/loading/error states, light/dark, responsive. Built in your stack, or as static HTML.
-- **Verification**: lint (including a noise budget and AI-tell bans), WCAG contrast, screenshots at 3 breakpoints, browser zoom 50–400% and text zoom 200%, cross-screen consistency, an independent design critique (with a calm/noise score) and an accessibility audit, fixed in up to 3 passes with a mandatory re-score.
+- **Verification**: lint (including a noise budget and AI-tell bans), WCAG contrast, screenshots at 4 widths up to 1920 px, browser zoom 25–400% and text zoom 200%, cross-screen consistency, an independent design critique (scored for balance and completeness against real references) and an accessibility audit, fixed in up to 3 passes with a mandatory re-score.
+- **Reviews that need you**: you see real pictures at three points (directions, one finished screen per kind of page, then each batch), and the build waits for your answer.
 - **Handoff**: component specs, screen specs and a motion spec.
 
 It covers three axes, each with an index and a fallback (nearest file plus research) for anything unlisted:
 
 - **16 platforms**: responsive web, iOS/Android, desktop apps, email, command-line tools (CLI and TUI), editor and IDE extensions (VS Code, JetBrains), browser extensions, chat apps (Slack, Teams, Discord), watch, TV, in-car (CarPlay, Android Auto), voice, XR/spatial, kiosk/POS/embedded touch panels, game UI and OS surfaces (widgets, live activities, notifications, menu bar).
-- **32 product domains**, including trading and capital markets, security operations, creative tools, data and BI, maps and GIS, communications, mobility and smart home.
+- **33 product domains**, including trading and capital markets, security operations, creative tools, data and BI, maps and GIS, communications, mobility and smart home.
 - **5 interaction patterns** that cut across both: realtime data, dense multi-pane workspaces, canvas editors, multiplayer presence and charts.
 
 ## Install
@@ -75,12 +76,12 @@ skills/do-design/
   agents/                 design-researcher, design-critic, a11y-auditor, screen-builder (native subagents + prompts)
   workflow/               phases 0–8 (setup → handoff)
   modes/                  review, system, iterate, config
-  questions/bank.md       32 MCQs in 8 rounds, keyed for state + preferences
-  rules/                  core, anti-slop, accessibility, motion, content
+  questions/bank.md       MCQs in 8 rounds, keyed for state + preferences
+  rules/                  core, anti-slop, accessibility, motion, content, imagery
   platforms/              16 surfaces + index
-  domains/                32 domain rule cards + index
+  domains/                33 domain rule cards + index
   patterns/               realtime-data, dense-workspace, canvas-editor, multiplayer, charts + index
-  templates/              state, brief, DESIGN, audit, handoff, preferences, tokens.json, compare.html, prototype/
+  templates/              state, brief, DESIGN, audit, handoff, preferences, tokens.json, compare.html, taste.html, prototype/
   scripts/                doctor, state, tokens, contrast, lint, shoot, smoke (Node >= 18, no deps; compiled from src/)
 src/                      strict TypeScript sources for every script and the prototype app.js
 scripts/sync.mjs          stamps name/version/description/agents from .claude-plugin/plugin.json into every manifest

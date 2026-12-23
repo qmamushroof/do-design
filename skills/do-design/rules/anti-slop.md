@@ -3,14 +3,26 @@
 AI UIs converge on statistically average choices. Items under "Visual tells" need a reason from the brief; "it looks modern" is not a reason, and a value copied from a project doc is not a reason either (ask the user, see `SKILL.md` "Project docs"). Items under "Hard bans" and "Noise budget" are limits, not suggestions: `lint.mjs` enforces them.
 
 ## Principle
-Spend boldness in one place: the signature from `brief.md`. Everything else is quiet, precise and conventional where conventions help users. Craft beats decoration. When unsure, remove.
+Spend boldness in one place: the signature from `brief.md`. Everything else is quiet, precise and conventional where conventions help users. Craft beats decoration.
+
+**Two ways to fail: cluttered, and unfinished.** When unsure about a decoration, remove it. When a page feels thin, add substance: content, a real artifact, structure. Never remove substance to look calm, and never add decoration to look full. The limits below cap noise; the "Completeness floor" sets the minimum. Both are checked.
 
 ## Hard bans (lint errors)
 - **Em dash (U+2014)** anywhere in UI copy, generated docs, questions or code strings → comma, colon or full stop. En dash only for numeric ranges (`3–5`); minus sign (U+2212) for negatives. (`lint.mjs` rule `em-dash`.)
 - Lorem ipsum, John Doe, Acme, `href="#"`, `transition: all`, disabled zoom, leftover `/* PROPOSED` markers at handoff.
 
+## Completeness floor (every page, checked by the critic)
+A page with a title, a sentence and a list of links is a draft, however tidy.
+- **First view question**: "What does a visitor see here besides a title, text and links?" No answer means the page is unfinished.
+- **Focal point plus one supporting element** in the first view. Supporting elements come from this product's content: a map, a photo of the thing itself, a comparison, a chart, a timeline, a worked example, key facts, a preview of what is behind the link.
+- **Carry the signature**: the bold move from `brief.md` appears in a smaller form on every page type, not only on the first page.
+- **Objects are cards.** A listing, plan, event, case, guide or person that users compare or open is a real object: give it a card, or a rich row with two or three facts. A bare link is not enough.
+- **Fill with use, not filler**: no invented statistics, stock photos, extra tags, extra buttons or repeated data. If there is nothing useful to add, merge the page into another one.
+- **Focused pages** (sign in, confirmation, a single question, reading view) may meet the floor with one strong element and generous space. Say so in the inventory's First view column.
+- `shoot.mjs` prints the blank share of each first view. A high number is a reason to look at the picture, not a verdict.
+
 ## Noise budget (hard limits; `lint.mjs` rule `noise`)
-- **Tags**: max 2 visual tags (chip, badge, pill, tag) per row, card or header. Everything else is plain text in one meta line (`Open · Medium confidence · axe`).
+- **Tags**: max 2 visual tags (chip, badge, pill, tag) per row, card or header. Everything else is plain text in one meta line (`Open · Medium confidence · axe`). Removable filter chips in a labelled group are controls, not tags.
 - **Buttons**: max 1 filled + 1 outlined button per toolbar or page head. Every other action is ghost, link or in an overflow menu (⋯).
 - **Each datum once per view.** No summary box, delta box or chart that repeats what a table, overlay or heading already shows. Two representations of one number need a reason in `brief.md`.
 - **No pattern fills** (hatching, ruler ticks, stripes, `repeating-linear-gradient`) outside data visualisation.
@@ -28,6 +40,8 @@ Spend boldness in one place: the signature from `brief.md`. Everything else is q
 - **Purple/indigo → blue gradients** on white, gradient text in headlines, glowing blobs, mesh backgrounds → a flat, confident palette. Gradients only when they are the signature or the brand.
 - **Overused "tasteful" defaults** (also convergence, needs a reason): cream `#F4F1EA` + high-contrast serif + terracotta accent; near-black + a single acid-green or vermilion accent; broadsheet hairlines + 0 radius + dense columns.
 - **Card soup**: every section a rounded-2xl card with shadow-md and an icon in a tinted circle → vary the containers (plain sections, lists, tables, split layouts), and use cards only for discrete, actionable objects.
+- **Bare link lists**: every section a heading over ruled rows of links → the same tell as card soup, from the other side. Show the objects (see "Completeness floor").
+- **One-sided accent edge**: a coloured bar on the left of notices, cards, quotes or selected rows → a full quiet fill with an icon, or a check mark for selection. (`lint.mjs` rule `side-edge`.)
 - **Uniform shadow** on everything → shadows are rare and layered, and they mean elevation.
 - **Glassmorphism, neumorphism, gratuitous blur** → only for overlays where seeing what's behind matters.
 - **Emoji as icons** and mixed icon sets → one icon set with a consistent stroke and size, aligned to the text cap-height.
@@ -47,4 +61,4 @@ Spend boldness in one place: the signature from `brief.md`. Everything else is q
 - Headlines that could fit any product. If you can swap in a competitor's name and the line still works, rewrite it.
 
 ## Final squint test
-Blur the screenshot. Can you still see 1 focal point, a clear reading order and calm neutrals? Count competing elements per region: more than about 5 things fighting for attention in one region means cut. Then cover the logo. Could this be any other product? If yes, push the signature further or make one more decision specific to this product's content.
+Blur the screenshot. Can you still see 1 focal point, a clear reading order and calm neutrals? Count competing elements per region: more than about 5 things fighting for attention in one region means cut. Next, put the screen beside its reference captures: does it look as finished as they do? If not, name what is missing and add it. Then cover the logo. Could this be any other product? If yes, push the signature further or make one more decision specific to this product's content.

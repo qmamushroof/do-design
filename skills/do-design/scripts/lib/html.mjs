@@ -1,11 +1,11 @@
 // Tiny forgiving HTML tree builder for lint rules. Not a spec parser: good enough for prototypes.
-// Node: { tag, attrs, children, parent, start, end, text? }
+// Node: { tag, attrs, children, parent, start, end, openEnd, text? }
 // Generated from src/skill/scripts/lib/html.mts in the do-design repo. Do not edit the .mjs.
 const VOID = new Set(['area', 'base', 'br', 'col', 'embed', 'hr', 'img', 'input', 'link', 'meta', 'param', 'source', 'track', 'wbr']);
 const RAW = new Set(['script', 'style', 'textarea', 'template']);
 const TAG_RE = /<!--[\s\S]*?-->|<(\/?)([a-zA-Z][\w:-]*)((?:\s+[^\s=>/]+(?:\s*=\s*(?:"[^"]*"|'[^']*'|[^\s>]+))?)*)\s*(\/?)>/g;
 export function parseHtml(src) {
-    const root = { tag: '#root', attrs: '', children: [], parent: null, start: 0, end: src.length };
+    const root = { tag: '#root', attrs: '', children: [], parent: null, start: 0, end: src.length, openEnd: 0 };
     let cur = root;
     const lower = src.toLowerCase();
     TAG_RE.lastIndex = 0;
@@ -25,7 +25,7 @@ export function parseHtml(src) {
             }
             continue;
         }
-        const el = { tag, attrs, children: [], parent: cur, start: m.index, end: m.index + m[0].length };
+        const el = { tag, attrs, children: [], parent: cur, start: m.index, end: m.index + m[0].length, openEnd: m.index + m[0].length };
         cur.children.push(el);
         if (RAW.has(tag) && tag !== 'template') {
             const stop = lower.indexOf(`</${tag}`, TAG_RE.lastIndex);

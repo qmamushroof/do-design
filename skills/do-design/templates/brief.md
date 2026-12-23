@@ -26,8 +26,18 @@ flowchart LR
 ```
 
 ## Screen inventory
-| Screen | Purpose | Archetype | Key components | States | Priority |
-|---|---|---|---|---|---|
+<!-- Job: browse, detail, read, decide, fill in, look up, manage. First view: what fills it besides title, text and links. -->
+| Screen | Purpose | Job | First view | Archetype | Key components | States | Priority / wave |
+|---|---|---|---|---|---|---|---|
+
+## Requirement coverage
+| Requirement (file:line) | Screen, or "not covered" | Reason |
+|---|---|---|
+
+## References per page type
+<!-- One line per job, filled in phase 6a: principle taken, from which capture. -->
+| Job | Capture | What this page type takes from it |
+|---|---|---|
 
 ## Content model
 | Entity | Fields shown | Sample values | Source (file:line or NEW (needs owner)) |
@@ -39,4 +49,4 @@ flowchart LR
 3. Baseline conventions kept:
 4. Deliberate deviation + why:
 5. Direction:
-6. Signature (bold in one place; quiet elsewhere):
+6. Signature (bold in one place; quiet elsewhere) and its smaller form on inner pages:

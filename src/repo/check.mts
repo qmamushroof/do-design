@@ -8,12 +8,12 @@
 //   2. lint.mjs on fixtures: every rule fires on the bad patterns and stays quiet on the valid ones.
 //   3. contrast.mjs / tokens.mjs / state.mjs behaviour.
 //   4. Browser (skipped if Playwright is missing or --no-browser): the prototype template passes
-//      lint, smoke and shoot (--zoom --consistency); the blank and zoom fixtures are caught.
+//      lint, smoke and shoot; the blank, zoom, thin and scripted fixtures are caught.
 // Generated from src/repo/check.mts. Edit the .mts, then npm run build.
 import { readFileSync, readdirSync, statSync, mkdirSync, rmSync, cpSync, writeFileSync, existsSync } from 'node:fs';
 import { join, dirname, relative } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { spawnSync } from 'node:child_process';
+import { spawn, spawnSync } from 'node:child_process';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const skill = join(root, 'skills', 'do-design');
@@ -26,6 +26,14 @@ const run = (script: string, args: string[]): { code: number | null; out: string
   const r = spawnSync(process.execPath, [join(S, script), ...args], { cwd: root, encoding: 'utf8' });
   return { code: r.status, out: (r.stdout || '') + (r.stderr || '') };
 };
+/** Same as run(), without blocking: browser checks do not depend on each other and run side by side. */
+const runAsync = (script: string, args: string[]): Promise<{ code: number | null; out: string }> => new Promise((done) => {
+  const c = spawn(process.execPath, [join(S, script), ...args], { cwd: root });
+  let out = '';
+  c.stdout.on('data', (d: Buffer) => { out += d.toString(); });
+  c.stderr.on('data', (d: Buffer) => { out += d.toString(); });
+  c.on('close', (code) => done({ code, out }));
+});
 const rel = (p: string): string => relative(root, p).replace(/\\/g, '/');
 rmSync(tmp, { recursive: true, force: true });
 mkdirSync(tmp, { recursive: true });
@@ -142,6 +150,20 @@ const lint2 = JSON.parse(run('lint.mjs', [tmp, '--json']).out) as LintReport;
 ok(lint2.findings.some((f) => f.id === 'proposed-left'), 'proposed-left: PROPOSED marker errors (report 07)');
 ok(lint2.findings.filter((f) => f.id === 'abs-path' && f.file.endsWith('handoff.md')).length === 2, 'abs-path: absolute paths in generated .md flagged');
 
+const icon = (JSON.parse(run('lint.mjs', [join(fx, 'static-twin'), '--json']).out) as LintReport).findings.filter((f) => f.id === 'icon-button-name');
+ok(icon.length === 1 && /<svg/.test(readFileSync(join(fx, 'static-twin', 'orders.html'), 'utf8').split('\n')[(icon[0]?.line ?? 1) - 1] ?? ''), 'icon-button-name: flags the icon-only button, not the labelled one before it');
+
+// One-sided edges, shells and document size
+const lintJson = (args: string[]): LintReport => { const o = run('lint.mjs', [...args, '--json']).out; return JSON.parse(o.slice(o.indexOf('{'))) as LintReport; };
+const edges = lintJson([join(fx, 'thin', 'edges.css')]).findings.filter((f) => f.id === 'side-edge');
+ok(edges.length === 2, `side-edge: flags the old notice and selected option, not hairlines, resets or triangles (got ${edges.length})`);
+ok(!lintJson([join(skill, 'templates')]).findings.some((f) => f.id === 'side-edge'), 'side-edge: shipped templates have none');
+ok(lintJson([join(fx, 'scripted')]).findings.some((f) => f.id === 'markup-unchecked'), 'markup-unchecked: a page written by a script is reported, not passed');
+ok(!lintJson([join(fx, 'static-twin'), join(skill, 'templates', 'prototype')]).findings.some((f) => f.id === 'markup-unchecked'), 'markup-unchecked: quiet on static pages');
+mkdirSync(join(tmp, 'ds'));
+writeFileSync(join(tmp, 'ds', 'DESIGN.md'), `# Big\n| Rule | Detail |\n|---|---|\n| Images | ${'history '.repeat(80)}|\n${'Old story. '.repeat(1600)}\n`);
+ok(lintJson([join(tmp, 'ds')]).findings.filter((f) => f.id === 'design-size').length === 2, 'design-size: oversized DESIGN.md and table cell flagged');
+
 // ---- 3. contrast, tokens, state
 const tok = join(skill, 'templates', 'tokens.json');
 const md = run('contrast.mjs', [tok, '--md']);
@@ -155,9 +177,44 @@ ok(/theme-color" media="\(prefers-color-scheme: dark\)" content="#[0-9a-f]{6}"/.
 
 const st = join(tmp, 'state.md');
 cpSync(join(skill, 'templates', 'state.md'), st);
-ok(run('state.mjs', [st, 'check', '6']).code === 1, 'state check 6 fails while reads are unticked (report 14)');
-for (const item of ['content.md', 'motion.md', 'accessibility.md', 'templates/prototype', 'archetype', 'PROPOSED']) run('state.mjs', [st, 'tick', '6', item]);
-ok(run('state.mjs', [st, 'check', '6']).code === 0, 'state check 6 passes after ticking');
+const state = (...args: string[]): { code: number | null; out: string } => run('state.mjs', [st, ...args]);
+const tickAll = (phase: string): void => writeFileSync(st, readFileSync(st, 'utf8').replace(new RegExp(`^- \\[ \\] ${phase}: `, 'gm'), `- [x] ${phase}: `));
+ok(state('check', '6').code === 1, 'state check 6 fails while reads are unticked (report 14)');
+state('set', 'platforms', 'web'); state('set', 'shots', 'playwright'); state('set', 'depth', 'standard');
+const shot = (name: string): string => { mkdirSync(join(tmp, 'shots'), { recursive: true }); writeFileSync(join(tmp, 'shots', name), ''); return `shots/${name}`; };
+for (const p of ['4', '6a', '6b', '7']) tickAll(p);
+ok(state('check', '4').code === 1 && /gate A/.test(state('check', '4').out), 'gate A: all boxes ticked but no user answer fails');
+const dirShots = (screens: string[]): string => ['one', 'two', 'three'].flatMap((d) => screens.map((x) => shot(`${d}-${x}-1280.png`))).join(',');
+ok(state('gate', 'A', 'approved', '--shots', dirShots(['home']), '--note', 'go').code !== 0, 'gate A: only the home page of each direction is refused');
+ok(state('gate', 'A', 'approved', '--shots', `${dirShots(['home'])},${['one', 'two', 'three'].flatMap((d) => [375, 1920].map((w) => shot(`${d}-home-${w}.png`))).join(',')}`, '--note', 'go').code !== 0, 'gate A: the same page at more widths does not count as more screens');
+ok(state('gate', 'A', 'approved', '--shots', dirShots(['home', 'list', 'content']), '--note', 'the first one').code === 0 && state('check', '4').code === 0, 'gate A: three screens per direction and an answer pass');
+ok(state('check', '6a').code === 1, 'gate B: all boxes ticked but no user answer fails');
+ok(state('gate', 'B', 'approved', '--shots', 'shots/missing-375.png,shots/missing-1920.png', '--note', 'ok').code !== 0, 'gate B: files that do not exist are refused');
+ok(state('gate', 'B', 'approved', '--shots', shot('list-1280.png'), '--note', 'ok').code !== 0, 'gate B: 375 and 1920 captures are required');
+ok(state('gate', 'B', 'approved', '--shots', `${shot('list-375.png')},${shot('list-1920.png')}`).code !== 0, 'gate B: the answer in the user\'s words is required');
+ok(state('gate', 'B', 'skipped').code !== 0, 'gate B: cannot be skipped outside skip depth');
+state('gate', 'B', 'approved', '--shots', 'shots/list-375.png,shots/list-1920.png', '--note', 'yes, build the rest');
+ok(state('check', '6a').code === 0 && state('check', '6').code === 0, 'gate B: answer plus captures pass');
+state('gate', 'B', 'adjust', '--shots', 'shots/list-375.png,shots/list-1920.png', '--note', 'too empty');
+ok(state('check', '6a').code === 1, 'gate B: the latest answer counts, "adjust" reopens the gate');
+state('gate', 'B', 'approved', '--shots', 'shots/list-375.png,shots/list-1920.png', '--note', 'better');
+rmSync(join(tmp, 'shots', 'list-1920.png'));
+ok(state('check', '6a').code === 1, 'gate B: captures deleted later fail the check');
+shot('list-1920.png');
+state('set', 'screens', '30');
+ok(state('check', '6a').code === 0 && state('check', '6b').code === 1, 'gate C: required above 12 screens');
+state('gate', 'C', 'approved', '--shots', shot('sheet-1.png'), '--note', 'continue');
+ok(state('check', '6b').code === 0, 'gate C: contact sheet and answer pass');
+writeFileSync(join(tmp, 'audit.md'), '# A\n\n## Pass 1\n| Balance | Completeness |\n|---|---|\n| 4 | <1-5> |\n\nWorst screen: <name>\n');
+ok(state('check', '7').code === 1, 'check 7: needs a Completeness score, a worst screen and a 1920px capture');
+writeFileSync(join(tmp, 'audit.md'), '# A\n\n## Pass 1\n| Balance | Completeness |\n|---|---|\n| 4 | 4 |\n\nWorst screen: policies: 3, needs a summary\n');
+writeFileSync(join(tmp, 'shots', 'report.json'), JSON.stringify({ report: [{ variant: '1920' }] }, null, 2));
+ok(state('check', '7').code === 0, 'check 7: passes with all three');
+const legacy = join(tmp, 'legacy.md');
+writeFileSync(legacy, '# do-design state\nphase: 6\nupdated: 2026-01-01\n\n## Checklist\n- [x] 6: read content.md\n');
+ok(run('state.mjs', [legacy, 'check', '6']).code === 0, 'state files from before v0.4 still check');
+state('set', 'depth', 'skip');
+ok(state('gate', 'B', 'skipped').code === 0 && /not reviewed/.test(readFileSync(st, 'utf8')) && state('check', '6a').code === 0, 'skip depth: gate recorded as not reviewed');
 ok(run('state.mjs', [st, 'append', 'Decisions', 'frame: centred — per user']).code !== 0, 'state rejects em dashes');
 ok(run('state.mjs', [st, 'append', 'Decisions', 'shots in C:\\Users\\x\\design']).code !== 0, 'state rejects absolute paths');
 ok(run('state.mjs', [st, 'append', 'Doc deltas', '| docs/SPEC.md:12 | 10px | 4px | change |']).code === 0 && readFileSync(st, 'utf8').includes('| docs/SPEC.md:12 |'), 'state append writes and verifies');
@@ -172,16 +229,64 @@ if (process.argv.includes('--no-browser') || !/shots=playwright/.test(probe.stdo
   run('tokens.mjs', [tok, proto]);
   const pl = run('lint.mjs', [proto, '--tokens', tok]);
   ok(pl.code === 0 && / 0 errors · 0 warnings/.test(pl.out), 'template prototype: lint clean');
-  const sm = run('smoke.mjs', [proto]);
+  const dom = join(tmp, 'dom'), fxOut = join(tmp, 'fx');
+  const [sm, light, dark, zoomed, taste, blank, zoom, thin, scripted, broken] = await Promise.all([
+    runAsync('smoke.mjs', [proto]),
+    runAsync('shoot.mjs', [proto, '--out', join(tmp, 'shots', 'light'), '--sizes', '375,1280,1920', '--states', 'empty,loading,error,edge', '--consistency', '--sheet', '--dom', dom]),
+    runAsync('shoot.mjs', [proto, '--out', join(tmp, 'shots', 'dark'), '--sizes', '375,1280', '--states', 'empty,error', '--dark']),
+    runAsync('shoot.mjs', [proto, '--out', join(tmp, 'shots', 'zoom'), '--sizes', '1280', '--zoom']),
+    runAsync('shoot.mjs', [join(skill, 'templates', 'taste.html'), '--out', join(fxOut, 'taste'), '--zoom']),
+    runAsync('shoot.mjs', [join(fx, 'blank'), '--out', join(fxOut, 'blank'), '--sizes', '1280']),
+    runAsync('shoot.mjs', [join(fx, 'zoom'), '--out', join(fxOut, 'zoom'), '--sizes', '1280', '--zoom']),
+    runAsync('shoot.mjs', [join(fx, 'thin'), '--out', join(fxOut, 'thin'), '--sizes', '1280,1920', '--consistency']),
+    runAsync('shoot.mjs', [join(fx, 'scripted'), '--out', join(fxOut, 'scripted'), '--sizes', '1280', '--dom', join(fxOut, 'dom')]),
+    runAsync('shoot.mjs', [join(fx, 'broken'), '--out', join(fxOut, 'broken'), '--sizes', '1280']),
+  ]);
   ok(sm.code === 0, `template prototype: smoke passes${sm.code ? '\n' + sm.out : ''}`);
-  const sh = run('shoot.mjs', [proto, '--out', join(tmp, 'shots'), '--sizes', '375,1280', '--states', 'empty,loading,error,edge', '--zoom', '--consistency', '--dark']);
-  ok(sh.code === 0 && !/\[major\]/.test(sh.out), `template prototype: shoot (zoom 50–400%, text 200%, consistency) clean${sh.code || /\[major\]/.test(sh.out) ? '\n' + sh.out : ''}`);
-  const report = readFileSync(join(tmp, 'shots', 'report.json'), 'utf8');
+  for (const [name, r] of [['375, 1280, 1920, every state, consistency', light], ['dark', dark], ['zoom 25–400%, text 200%', zoomed], ['taste.html', taste]] as const) {
+    const bad = r.code || /\[major\]/.test(r.out);
+    ok(!bad, `template: shoot clean (${name})${bad ? '\n' + r.out : ''}`);
+  }
+  ok(existsSync(join(tmp, 'shots', 'light', 'sheet-1.png')), 'shoot --sheet writes a contact sheet');
+  const pr = run('lint.mjs', [proto, '--rendered', dom, '--tokens', tok]);
+  ok(pr.code === 0 && / 0 errors · 0 warnings/.test(pr.out), `template prototype: rendered markup lint clean${pr.code ? '\n' + pr.out : ''}`);
+  const report = readFileSync(join(tmp, 'shots', 'light', 'report.json'), 'utf8');
   ok(!/[A-Za-z]:[\\/]|file:\/\/|\/Users\//.test(report), 'shoot report.json has only relative paths');
-  const blank = run('shoot.mjs', [join(fx, 'blank'), '--out', join(tmp, 'fx'), '--sizes', '1280']);
   ok(blank.code === 1 && /\[blocker\] blank/.test(blank.out), 'shoot: blank page is a blocker (report 10)');
-  const zoom = run('shoot.mjs', [join(fx, 'zoom'), '--out', join(tmp, 'fx'), '--sizes', '1280', '--zoom']);
   for (const kind of ['zoom-overflow', 'zoom-overlap', 'zoom-clipped', 'text-zoom', 'frame']) ok(zoom.out.includes(kind), `shoot --zoom: catches ${kind}`);
+
+  // Markup findings on a script-built page equal those on its static twin.
+  const markup = (r: LintReport): string => r.findings.filter((f) => f.file.endsWith('.html')).map((f) => `${f.id}: ${f.msg}`).sort().join('\n');
+  const twin = markup(lintJson([join(fx, 'static-twin')])), seen = markup(lintJson([join(fx, 'scripted'), '--rendered', join(fxOut, 'dom')]));
+  ok(/rendered pages/.test(scripted.out) && twin.split('\n').length >= 4 && seen === twin, `lint --rendered: same findings as the static twin${seen === twin ? '' : `\nstatic:\n${twin}\nrendered:\n${seen}`}`);
+
+  ok(/covered: something sits on top of: button "Search walks" under div \(/.test(broken.out), 'shoot: a control hidden under an illustration is reported, and only that one');
+  ok(/collapsed: p "Opening hours"/.test(broken.out), 'shoot: text squeezed to a sliver is a blocker');
+  ok(!/collapsed:.*Where the path starts/.test(broken.out), 'shoot: a visually hidden table header is not reported as squeezed text');
+  ok(/last rows with a gap.*5 items in rows of 3, 2 in the last/.test(broken.out), 'shoot: a card grid with a gap in its last row is named');
+
+  // Thin pages
+  const T = JSON.parse(readFileSync(join(fxOut, 'thin', 'report.json'), 'utf8')) as { blanks: { name: string; width: number; blank: number }[] };
+  const share = (n: string): number => T.blanks.find((b) => b.name === n && b.width === 1280)?.blank ?? -1;
+  ok(share('browse-a') > share('browse-b') + 15 && share('browse-b') >= 0, `shoot: blank share separates the thin page (${share('browse-a')}%) from the full one (${share('browse-b')}%)`);
+  ok(/detached: div 300px/.test(thin.out), 'shoot: image outside the content frame at 1920px is reported');
+  ok(/browse frame differs/.test(thin.out) && !/read frame differs/.test(thin.out), 'shoot --consistency: compares within a declared page type, not across types');
+  const sweep = await runAsync('smoke.mjs', [join(fx, 'thin')]);
+  ok(sweep.code === 1, 'smoke: pages without app.js fail');
+  // A deferred screens.js after app.js must still hear dd:ready: it writes an error here if it does not.
+  const late = join(tmp, 'late');
+  mkdirSync(late);
+  cpSync(join(proto, 'app.js'), join(late, 'app.js'));
+  writeFileSync(join(late, 'page.html'), '<!doctype html><html lang="en"><head><title>Late</title><script src="app.js" defer></script><script src="screens.js" defer></script></head><body><main><h1>Late listener</h1><p>This page checks when the ready event fires.</p></main></body></html>');
+  writeFileSync(join(late, 'screens.js'), "let heard = 0; document.addEventListener('dd:ready', () => { heard++; }); addEventListener('load', () => setTimeout(() => { if (heard !== 1) console.error('dd:ready heard ' + heard + ' times'); }, 0));");
+  const lt = await runAsync('smoke.mjs', [late]);
+  ok(lt.code === 0, `app.js: a deferred screens.js hears dd:ready exactly once${lt.code ? '\n' + lt.out : ''}`);
+  const swept = join(tmp, 'sweep');
+  cpSync(proto, swept, { recursive: true });
+  for (const f of readdirSync(swept)) if (f.endsWith('.html')) rmSync(join(swept, f));
+  writeFileSync(join(swept, 'read.html'), readFileSync(join(fx, 'thin', 'read.html'), 'utf8').replace('</head>', '<script src="app.js" defer></script></head>'));
+  const sw = await runAsync('smoke.mjs', [swept]);
+  ok(/accent edge on one side of p\.notice/.test(sw.out) && /text touches the edge of filled box p\.notice/.test(sw.out) && /div\.loose starts at/.test(sw.out), `smoke: layout sweep catches the edge, the missing padding and the misaligned block${sw.code ? '' : '\n' + sw.out}`);
 }
 
 rmSync(tmp, { recursive: true, force: true });

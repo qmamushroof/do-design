@@ -24,8 +24,14 @@ Purpose · Frame · Grid per breakpoint · Responsive and zoom behaviour · Stat
 | Trigger | Change | Duration / easing token | Reduced-motion |
 |---|---|---|---|
 
-## Assets to replace
-<placeholder images / copy needing sign-off>
+## Assets
+| Image | Used on | Source and author | Licence | Credit line |
+|---|---|---|---|---|
+To replace: <placeholder images / copy needing sign-off>
+
+## Requirement coverage
+| Requirement (file:line) | Screen, or "not covered" | Reason |
+|---|---|---|
 
 ## Spec deltas
 <!-- Copied from state.md ## Doc deltas. Empty only if the design matches every doc. -->

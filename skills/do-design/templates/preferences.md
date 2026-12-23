@@ -6,6 +6,11 @@ depth: standard
 directions: 3
 out: design/
 # density: balanced
+# richness: balanced
+# containers: soft cards
+# links: underlined
+# imagery: home, guides
+# image_source: real photographs, no visible people
 # radius: subtle
 # type: grotesk
 # color: neutral-accent
@@ -16,6 +21,6 @@ out: design/
 # tech: auto
 
 ## Rules
-<!-- One rule per line, verbatim. Highest priority after in-run answers. Examples: -->
+<!-- One rule per line, verbatim. Iterate mode appends what the user rejected, with a date. Highest priority after in-run answers. Examples: -->
 <!-- - Never use pure black text; use text token. -->
 <!-- - Brand font is "Söhne"; files in /public/fonts. -->

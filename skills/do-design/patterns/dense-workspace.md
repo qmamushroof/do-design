@@ -10,7 +10,7 @@ Many panels visible at once for experts who use the tool all day (trading desks,
 - **Density**: compact by default for experts (24-28 px rows, 12-13 px text), with a density toggle (compact, default, comfortable). Text never below 12 px; targets still meet 24x24 px (WCAG 2.5.8).
 - **Hierarchy without boxes**: panels separated by 1 px dividers and headers, not nested cards; one surface level for panel bodies; panel title, then actions on the right of the header.
 - **Keyboard**: every panel reachable by shortcut (F6 or Ctrl+number cycles panels); command palette; shortcuts shown in menus and tooltips and remappable; arrow navigation inside lists and grids.
-- **Focus**: the active panel is clearly marked (header accent line or title weight) so keyboard input has an obvious target.
+- **Focus**: the active panel is clearly marked (header fill or title weight) so keyboard input has an obvious target.
 - **Scaling down**: below 1024 px, panels collapse to tabs; on mobile, one panel at a time with a switcher; never squash panels below their minimum width.
 - **Empty and first run**: a sensible default layout, not a blank grid; per-panel empty states that say what fills them.
 - **Accessibility**: landmarks or `role="region"` with names per panel; splitters are focusable with arrow-key resize (`role="separator"` with `aria-valuenow`); zoom to 200% switches to the tabbed layout.
